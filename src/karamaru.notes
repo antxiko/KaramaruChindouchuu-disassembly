@@ -1,0 +1,2151 @@
+D 0x8000 0x8010 cabecera  "AB", sin INIT (0000), la rutina de los CALL (0x8010), sin DEVICE y el programa en BASIC (0xBE00)
+F 0x8000 2,w4,6
+B 0x8010 ===== LAS ORDENES NUEVAS DEL BASIC =====
+L 0x8010 llamada  STATEMENT: el BASIC viene aqui con cada CALL. Busca el nombre, recoge los parametros y salta a su rutina
+C 0x8010 por donde va el programa
+C 0x8011 cuatro nombres, a dos bytes cada uno en la tabla
+C 0x8013 los nombres
+L 0x8016 busca_nombre
+C 0x8016 PROCNM: el nombre que ha encontrado el BASIC
+L 0x8019 busca_letra
+C 0x801A es la misma letra?
+C 0x801D y el 0 del final?
+C 0x801E es esta
+L 0x8024 busca_siguiente
+C 0x8024 hasta el 0 de este nombre
+C 0x8029 dos menos
+C 0x802B quedan nombres
+C 0x802D no es de las nuestras
+C 0x802E acarreo: el BASIC sigue buscando, y dara el error
+L 0x8030 encontrada
+C 0x8030 el final de la tabla de direcciones
+C 0x8034 menos lo que faltaba: la suya
+C 0x8036 su direccion
+C 0x803A a la pila, y el puntero del programa de vuelta
+C 0x803B los parametros, a 0xEAE2
+C 0x803E el puntero, a la pila otra vez
+C 0x803F por donde vuelve
+C 0x8043 y encima, la rutina
+C 0x8048 a la rutina
+L 0x8049 vuelve_al_basic
+C 0x8049 por donde sigue el programa
+C 0x804A sin acarreo: atendida
+L 0x804C recoge_parametros  Lo que va entre parentesis: valores hasta el punto y coma, y desde ahi las variables donde dejar los resultados. Dos bytes cada uno, en 0xEAE2. Las ordenes de este programa solo llevan variables
+C 0x804C un caracter atras
+C 0x804D CHRGTR: el siguiente que no sea un espacio
+C 0x804E no lleva parametros
+C 0x8053 SYNCHR: tiene que venir un "("
+D 0x8054 0x8055 parentesis  La letra "(" que comprueba el rst 8 de 0x8053
+L 0x8055 parametro
+C 0x8055 un ";"?
+C 0x8059 o el final?
+L 0x805D parametro_valor
+C 0x805D FRMQNT de la ROM del BASIC: calcula la expresion, y la da entera en DE
+C 0x8060 guardada
+C 0x806B otro mas?
+C 0x806F se salta la coma
+L 0x8072 parametro_variables
+C 0x8072 se salta el punto y coma
+L 0x8073 parametro_variable
+C 0x8073 el final?
+L 0x8077 parametro_direccion
+C 0x8077 PTRGET de la ROM del BASIC: donde esta la variable
+C 0x807A su direccion
+C 0x8085 otra mas?
+C 0x8089 se salta la coma
+L 0x808C parametros_fin
+C 0x808C lo que hay detras del ")"
+C 0x808D nada mas: bien
+C 0x808E sobra algo: "Syntax error"
+D 0x8091 0x80A9 n_ordenes  Los cuatro nombres, acabados en 0: PRGTOP, JPGET, TITLE e IDLE
+D 0x80A9 0x80B1 t_ordenes  Y sus rutinas, en el mismo orden
+F 0x80A9 w4
+B 0x80B1 ===== CALL PRGTOP: EL ARRANQUE =====
+L 0x80B1 c_prgtop  Comprueba la ROM, prepara el VDP, cuelga la interrupcion y borra la RAM
+C 0x80B1 del ultimo byte hacia atras
+L 0x80B5 suma_rom
+C 0x80B5 todos sumados tienen que dar 0. El ultimo de la ROM, C3, esta para eso
+C 0x80B8 ya por debajo de 0x8000?
+L 0x80C0 suma_rom_fin
+C 0x80C1 da 0: esta entera
+C 0x80C3 si no, 128 pitidos
+L 0x80C5 pitidos
+C 0x80C9 los que faltan
+L 0x80CC arranca
+C 0x80CD CNSDFG: sin la linea de las teclas de funcion
+C 0x80D1 CSRSW: el cursor, siempre a la vista
+C 0x80D4 diez bytes
+C 0x80D7 T32..GRP: donde pondra las tablas el SCREEN 2 del BASIC
+C 0x80DA las suyas: nombres en 0x3800 y sprites en 0x1800
+C 0x80DF un jp
+C 0x80E1 H.TIMI: cada interrupcion
+C 0x80E4 a la nuestra
+C 0x80ED 2.778 bytes
+C 0x80F3 a cero
+C 0x80F6 tres vidas
+C 0x80FB hay una bola conectada?
+C 0x80FE 0: no
+C 0x8102 FF: si
+L 0x8103 sin_bola
+C 0x8106 R#1: sprites de 16 x 16 y pantalla encendida
+B 0x810D ===== CALL JPGET: EL SIGUIENTE PUNTO DEL MAPA =====
+L 0x810D c_jpget  CALL JPGET (;X,Y): el punto que toca del contorno de Japon. El programa en BASIC los une con LINE
+C 0x810D sin musica mientras dibuja
+C 0x8113 en DE
+C 0x8114 la primera variable: la X
+C 0x811B la segunda: la Y
+L 0x811E pasa_un_byte  Un byte del contorno a una variable entera del BASIC
+C 0x811E el dato
+C 0x811F el byte bajo
+C 0x8121 y el alto, a cero
+C 0x8123 el siguiente
+B 0x8129 ===== CALL TITLE: LA PORTADA =====
+L 0x8129 c_title  Pinta la portada y espera 255 cuadros o un boton
+C 0x8129 255 cuadros
+L 0x812E portada_cuadro
+C 0x8135 hasta que pase un cuadro
+C 0x8137 uno
+C 0x813A guarda el acarreo
+C 0x813C atendido
+C 0x8140 acarreo: se acabo la portada
+C 0x8142 el juego, desde el principio
+L 0x8147 portada_paso
+C 0x814A salta segun el numero
+D 0x814D 0x8151 t_portada  0: pintarla. 1: esperar
+F 0x814D w2
+L 0x8151 portada_pinta
+C 0x8151 la tabla de nombres
+C 0x8154 entera
+C 0x8157 en blanco
+C 0x815B blanco sobre azul
+C 0x815D las letras de la BIOS
+C 0x8160 los dibujos del titulo
+C 0x8167 58 casillas
+C 0x816D desde la casilla 1
+C 0x8170 los tres tercios
+C 0x8176 sus colores, comprimidos
+L 0x817D portada_color
+C 0x817E un 0: el final
+C 0x8181 cuantas veces
+C 0x8183 que color
+L 0x8185 portada_color_mas
+L 0x818B portada_letras
+C 0x818C los colores
+C 0x8195 donde va cada casilla
+C 0x8198 "KARA" y el kanji de maru, en 15 x 3
+C 0x81A1 "chindouchuu" en tres kanji, 9 x 3
+C 0x81AA "(C) HAL  1984"
+C 0x81B2 "BY "
+C 0x81BA "KATSUHIKO.K"
+C 0x81C2 "NORICO.Y"
+C 0x81CA "ISAO.D"
+C 0x81D2 "1 PLAYER ONLY"
+C 0x81DA ahora, a esperar
+C 0x81DF sin acarreo: sigue
+L 0x81E1 portada_espera
+C 0x81E4 un cuadro menos
+C 0x81E5 se acabo: a la demostracion
+C 0x81E7 o han pulsado?
+L 0x81ED portada_fin
+C 0x81ED acarreo: fuera
+L 0x81EE contorno_al_principio  JPGET volvera a dar el mapa desde el primer punto
+C 0x81EE el contorno de Japon
+B 0x81F5 ===== CALL IDLE: EL JUEGO =====
+L 0x81F5 c_idle  CALL IDLE (;A,B): el juego entero, cuadro a cuadro. Solo vuelve al BASIC con A=1 (a la portada), con A=0 (las 47 visitadas: a dibujar el mapa otra vez) o con un punto (A,B) para que PAINT coloree la provincia
+C 0x81F5 ha pasado un cuadro?
+C 0x81F9 hasta que pase
+C 0x81FB han pulsado en la demostracion?
+C 0x8202 ya no
+C 0x8203 el juego, desde la primera parte
+L 0x8209 juego_cuadro
+C 0x8209 la parte que toca
+C 0x820D atendido
+C 0x8210 y vuelta
+L 0x8213 juego_parte
+C 0x8216 salta segun el numero
+D 0x8219 0x8227 t_partes  0 la pantalla del mapa, 1 elegir la salida, 2 sortear el destino, 3 el despegue, 4 el vuelo, 5 la llegada o el golpe, 6 el final
+F 0x8219 w7
+B 0x8227 ===== PARTE 0: LA PANTALLA DEL MAPA =====
+L 0x8227 parte_mapa  Pinta todo lo que rodea al mapa, monta los dibujos de Karamaru y de las aguilas, y pone el punto en Tokio
+C 0x8227 callado
+C 0x822A la que viene: elegir la salida
+C 0x8230 ningun sonido
+C 0x8233 borra el hueco de la izquierda
+C 0x8237 diez casillas mas, abajo
+C 0x8240 en la demostracion no se explica nada
+C 0x8245 las instrucciones
+C 0x8248 "START POINT"
+C 0x8250 "SELECT"
+C 0x8258 "USE"
+C 0x8260 "JOY STICK"
+C 0x8268 "OR CURSOL", asi escrito
+C 0x8270 "GAME START"
+C 0x8278 "ATTACK OR SPACE"
+L 0x8280 mapa_dibujos
+C 0x8281 ocho casillas de dos letras
+C 0x8285 el nombre del destino, en blanco
+C 0x828C y el de su capital
+C 0x8293 cada 5 cuadros, y hacia arriba
+C 0x8299 blanco sobre azul claro
+C 0x82A0 los colores de las casillas 1 a 16
+C 0x82A3 los monta
+C 0x82AB en su sitio, tres veces
+C 0x82B1 y otros 96, que no copia nadie a la pantalla: se pisan ahora mismo
+C 0x82BA azul entero
+C 0x82C9 la casilla 16: el cielo
+C 0x82CF las casillas 4 a 15
+C 0x82DE 1.760 bytes
+C 0x82E1 en blanco
+C 0x82E4 los dibujos comprimidos de Karamaru
+C 0x82E8 32 bytes tal cual, sin descomprimir, en el sprite 4. Ese sprite no se usa nunca: sobra
+C 0x82F5 dos posturas de las alas, y dos capas de cada una
+L 0x82F7 monta_alas
+C 0x82F9 tres dibujos: arriba, en diagonal y de lado
+C 0x82FB los descomprime
+C 0x8300 los otros cinco salen de estos: del reves
+C 0x8314 y en espejo
+C 0x8324 la capa que sigue
+C 0x8326 seis dibujos mas: posado, estrellado y dos nubes
+C 0x832B las aguilas: dos posturas de las alas
+L 0x832D monta_aguila
+C 0x832F dos dibujos tal cual: arriba y a la izquierda
+C 0x8336 abajo: el primero del reves
+C 0x833E a la derecha: el segundo en espejo
+C 0x8346 la otra postura
+C 0x8348 y siete mas: el rodillo, el avion y el guia
+C 0x834D tres puntos en cada una de las tres filas de arriba
+C 0x834F el punto del mapa, que no esta en la ROM: se hace aqui
+C 0x8354 las nubes y lo que sigue
+C 0x8357 desde el sprite 8
+C 0x8360 los fuegos y las dos caras de la nube enfadada
+C 0x8363 en los sprites 5C, 60 y 64
+C 0x836C el sprite 78
+C 0x8372 todo lleno: tapa
+C 0x8377 Karamaru posado, en el 50 y el 54
+C 0x837E 107 bytes
+C 0x8381 D1: escondidos
+C 0x8387 el punto, en Tokio
+C 0x838E el hueco de los nombres
+C 0x8391 arriba a la derecha
+C 0x839A y otro abajo, para la provincia que hay debajo
+C 0x83A3 "TARGET"
+C 0x83AE las vidas, abajo a la derecha
+L 0x83B2 calla  Las tres voces, al final de lo suyo
+L 0x83C1 calla_voz
+C 0x83C2 por donde va
+C 0x83C3 = lo que mide: se ha acabado
+B 0x83C5 ===== PARTE 1: ELEGIR LA SALIDA =====
+L 0x83C5 parte_salida  El punto se mueve por el mapa con los cursores; el boton empieza, si debajo hay una provincia
+C 0x83C8 48 marcas
+C 0x83CB ninguna visitada
+C 0x83CE callado
+C 0x83D4 en la demostracion sale de Tokio sin preguntar
+C 0x83D7 ninguna visitada
+C 0x83DF un paso cada once cuadros
+C 0x83E7 el boton?
+C 0x83E9 pulsado: a volar
+C 0x83EC ninguna direccion
+C 0x83EF los pasos de las ocho direcciones
+L 0x83F2 salida_direccion
+C 0x83F4 el de esta
+C 0x83F9 lo que baja
+C 0x83FB no por encima de la linea 7
+C 0x83FF ni por debajo de la 183
+C 0x8403 la Y nueva
+L 0x8404 salida_x
+C 0x8406 lo que va a la derecha
+C 0x8408 no mas a la izquierda de 144
+C 0x840C ni mas a la derecha de 247
+C 0x8410 la X nueva
+L 0x8411 salida_ensena
+C 0x8411 que hay debajo?
+C 0x8414 su nombre
+C 0x8417 el punto
+L 0x841A salida_elegida
+C 0x841D que hay debajo?
+C 0x8420 mar: no vale
+C 0x8421 al principio de la ficha
+C 0x8423 la Y del centro
+C 0x8425 la X
+C 0x8426 con decimales
+C 0x8430 el mapa, para la vez que viene
+C 0x8433 la musica de la salida
+C 0x843A 15 sorteos ya gastados
+C 0x8440 la que viene: sortear el destino
+C 0x8441 una vuelta mas
+C 0x8449 en la demostracion no cuenta
+L 0x844E salida_prepara
+C 0x844E Karamaru, posado
+C 0x8451 en la pagina de tierra
+C 0x8459 el letrero de "SIGUIENTE"
+C 0x845C ninguna visitada
+C 0x8463 el paisaje de montes
+C 0x8467 las alas, hacia arriba
+C 0x846A el primer nivel
+C 0x8470 cinco bytes
+C 0x8475 la pagina de tierra
+B 0x8479 ===== PARTE 2: SORTEAR EL DESTINO =====
+L 0x8479 parte_sorteo  Un sorteo por cuadro. Tras 30 sin suerte (15 la primera vez), la primera que quede sin visitar
+C 0x847C las 47?
+C 0x847E se acabo la vuelta
+C 0x8485 uno mas
+C 0x8486 ya van 30?
+C 0x848B el azar
+C 0x848E de 0 a 46
+C 0x8490 mayor: otra vez en el cuadro que viene
+C 0x8491 21 bytes por ficha
+C 0x8494 la primera ficha, por el tercer byte
+C 0x8497 y su marca
+L 0x849A sorteo_ficha
+C 0x849D las marcas van hacia atras
+C 0x849F la ficha siguiente
+L 0x84A2 sorteo_libre
+C 0x84A3 ya visitada: otra vez
+L 0x84A5 destino_es  HL = la ficha elegida, por su tercer byte
+C 0x84A9 la X
+C 0x84AB la Y
+C 0x84B0 no es donde esta
+C 0x84B6 es donde esta: otra vez
+L 0x84B7 destino_pon
+C 0x84BA el ultimo byte
+C 0x84BC el paisaje
+C 0x84C0 el centro del destino
+C 0x84C6 la que viene: el despegue
+C 0x84C7 las visitadas
+C 0x84CA entre cuatro
+C 0x84CC ocho niveles, y vuelta a empezar
+C 0x84CF cinco antes de la tabla
+L 0x84D2 destino_nivel
+C 0x84D9 los cinco bytes del nivel
+C 0x84E3 dos cifras
+C 0x84E8 en las casillas 54
+C 0x84EB cuantas lleva
+L 0x84EE siguiente_es  Prepara el avion que arrastra el letrero "SIGUIENTE" con el destino
+C 0x84EE cinco filas de cielo
+C 0x84F4 azul
+C 0x84FC el avion: dos sprites
+C 0x8504 "tsugi wa": siguiente
+C 0x850D casillas 40 a 47
+C 0x8511 cuatro casillas mas
+C 0x8517 en blanco
+C 0x851A la ficha
+C 0x8521 el nombre de la provincia
+C 0x8525 y sus nubes, segun el nivel
+C 0x8528 donde cae cada trozo
+C 0x852E y cuales son
+L 0x8535 sorteo_agotado
+C 0x853A quedan: la primera sin visitar
+C 0x853C fuera del bucle de IDLE
+C 0x853D A = 0
+C 0x8543 y B = 0: el BASIC dibuja otro mapa
+L 0x8546 deja_cero
+C 0x854A y el juego, desde la parte 0
+L 0x854E primera_libre
+C 0x854E la primera ficha
+C 0x8551 y su marca
+L 0x8554 primera_libre_otra
+C 0x8556 visitada?
+C 0x8557 no: esta
+C 0x855B la siguiente
+L 0x8562 pon_posado  Los dos sprites de Karamaru posado, en el 50 y el 54
+B 0x856F ===== PARTE 3: EL DESPEGUE =====
+L 0x856F parte_despegue
+C 0x856F cuatro sprites
+C 0x8578 el paso
+D 0x857D 0x8581 t_despegue  0: "PLAYER READY". 1: pasa el avion y despega
+F 0x857D w2
+L 0x8581 despegue_listo
+C 0x8584 en la demostracion, a volar ya
+C 0x8586 sigue la musica de antes?
+C 0x858A posado
+C 0x858D el segundo paso
+C 0x8592 dieciseis cuadros
+C 0x859C la musica que toca
+C 0x859D "PLAYER READY"
+L 0x85A4 despegue_avion
+C 0x85A4 ha acabado la musica?
+C 0x85AE cada tres cuadros
+C 0x85B0 el avion y su letrero
+C 0x85B3 borra el "PLAYER READY"
+L 0x85B7 despegue_sube
+C 0x85B9 cada tres cuadros
+C 0x85C4 mueve las alas
+C 0x85C7 una postura
+C 0x85CC o la otra
+L 0x85CF despegue_sube_mas
+C 0x85CF cuatro puntos hacia arriba, hasta 240
+C 0x85D5 aun se ve
+L 0x85D6 vuelo_empieza  La pantalla del vuelo: el mapa a la derecha y el cielo a la izquierda
+C 0x85D6 la pagina de tierra
+C 0x85DC en blanco
+C 0x85E0 blanco sobre azul claro
+C 0x85EA cuanto hay que bajar o subir
+C 0x85F2 negativo?
+L 0x85F8 distancia_x
+C 0x85F9 y a lo ancho
+L 0x8606 distancia_suma
+C 0x8606 las dos sumadas
+C 0x8608 entre dos
+C 0x8609 y diez mas: los segundos
+C 0x860C 32 o mas?
+C 0x8611 otros diez
+L 0x8614 vuelo_tiempo
+C 0x861A en la demostracion, treinta
+L 0x861C tiempo_a_cifras
+C 0x861F tres cifras
+L 0x8621 tiempo_a_cero
+L 0x8627 tiempo_suma
+C 0x8628 por la ultima
+C 0x862D una a una
+C 0x8633 un segundo: 60 cuadros
+C 0x8638 el tiempo, en pantalla
+C 0x8641 el color del nivel
+C 0x864B la casilla 16: el cielo
+C 0x8651 el hueco del vuelo
+C 0x8653 lleno de cielo
+C 0x8656 jugando no se pone letrero
+C 0x865B en la demostracion: "(C) HAL  1984"
+C 0x8666 y "1 PLAYER ONLY"
+L 0x8671 vuelo_sprites
+C 0x8671 un cuadro
+C 0x8676 las nubes
+C 0x8677 las aguilas
+C 0x867C 97 bytes
+C 0x867F D1: escondidos
+C 0x868A el color del cielo
+C 0x868C detras de Karamaru, que es negro
+C 0x8690 las casillas 20 a 23 del segundo tercio
+C 0x8699 blanco sobre el cielo
+C 0x869B el tiempo y los numeros
+C 0x869E la capa blanca de Karamaru: sprite 0, en el centro
+C 0x86AA doce sprites
+C 0x86AD desde el tercero
+L 0x86B0 vuelo_tapa  Una columna de sprites en x = 136, del color del mapa: por detras de ella se van las aguilas y las nubes
+C 0x86B2 siempre los mismos
+C 0x86BE su Y
+C 0x86C2 cada 16 puntos
+C 0x86CC Karamaru: cuatro casillas
+C 0x86CF en el centro del hueco
+C 0x86D8 el destino
+C 0x86DE su nombre
+C 0x86E1 con el kanji de ciudad
+C 0x86E6 y su capital
+C 0x86EC las nubes que tapan el nombre
+C 0x86F2 la que viene: el vuelo
+C 0x86F5 desde el primer paso
+C 0x86F8 sin guia
+C 0x86FB cada seis cuadros
+C 0x8702 el guia, escondido
+C 0x8705 los numeros grandes
+C 0x8708 la vuelta: una cifra
+C 0x8711 las visitadas: dos
+C 0x871A el tiempo: tres
+C 0x8726 la vida que esta gastando no se cuenta
+C 0x872D ninguna provincia debajo, todavia
+C 0x8730 R#2: la pagina del mapa
+L 0x8737 pon_nubes  Tapa con una nube las letras del nombre que diga el nivel
+C 0x8737 tres letras
+C 0x8739 un bit por letra
+L 0x873C pon_nubes_letra
+C 0x873F esta se ve
+C 0x8742 la nube
+L 0x8748 pon_nubes_sigue
+C 0x8748 la letra siguiente
+B 0x8752 ===== PARTE 4: EL VUELO =====
+L 0x8752 parte_vuelo
+C 0x8752 el jugador
+C 0x8758 si hay que cambiar el nombre, este cuadro no da para mas
+C 0x875E uno si
+C 0x875F y otro no
+C 0x8763 las aguilas
+L 0x8768 vuelo_nubes
+C 0x8768 las nubes
+L 0x876B vuelo_resto
+C 0x876B el guia
+C 0x876E los golpes
+L 0x8772 avanza  Karamaru no para nunca de volar. El boton lo acelera poco a poco, y sin el vuelve a frenarse
+C 0x8776 aun no
+C 0x877B sin boton: un cuadro mas cada vez, hasta 10
+C 0x8780 no lo pulsa
+C 0x8782 con el: uno menos, hasta 4
+L 0x8785 avanza_ritmo
+C 0x8789 los del paso siguiente
+C 0x878B ya esta donde quiere
+C 0x8790 mas de 15: viene de una nube enfadada
+C 0x8792 se recupera solo
+L 0x8794 avanza_cambia
+L 0x8797 avanza_direccion
+C 0x879B ninguna: sigue como iba
+C 0x879D la direccion nueva
+L 0x879E avanza_alas
+C 0x87A1 las alas
+C 0x87A5 los pasos de las ocho direcciones
+L 0x87A8 avanza_paso
+C 0x87AC lo que baja
+C 0x87AE lo que va a la derecha
+C 0x87B0 en 256 partes de punto
+C 0x87B2 positivo
+C 0x87B4 o negativo
+L 0x87B5 avanza_signo_y
+C 0x87B7 positivo
+C 0x87B9 o negativo
+L 0x87BA avanza_diez
+C 0x87BA diez veces
+L 0x87BC avanza_una
+C 0x87C2 no por encima de la linea 7
+C 0x87C6 ni por debajo de la 183
+L 0x87CD avanza_x
+C 0x87D2 no mas a la izquierda de 144
+C 0x87D6 ni mas a la derecha de 247
+L 0x87DD avanza_sigue
+C 0x87E1 el punto del mapa
+C 0x87ED su dibujo
+C 0x87F1 y el color
+C 0x87F2 cambia cada vez, para que se vea
+C 0x87F9 de dos en dos si no hay guia
+L 0x87FA avanza_color
+C 0x87FE que hay debajo?
+L 0x8802 aguilas  Las seis aguilas: cruzan el hueco en linea recta, y ademas se van con el paisaje
+C 0x8807 cada cuatro cuadros
+C 0x880C seis
+L 0x8810 aguila
+C 0x8814 su color
+C 0x8816 la azul claro: dos puntos
+C 0x881C la blanca: tres
+L 0x881D aguila_nivel
+C 0x8820 el nivel las hace un punto mas rapidas?
+L 0x8824 aguila_sentido
+C 0x8825 abajo o a la derecha
+C 0x8829 arriba o a la izquierda
+L 0x882B aguila_eje
+C 0x882E a lo ancho?
+C 0x8832 en X
+L 0x8835 aguila_eje_y
+C 0x8835 en Y
+L 0x8836 aguila_mueve
+C 0x883B la otra postura de las alas
+L 0x8848 aguilas_paisaje
+C 0x884A nada mas que descontar
+C 0x8851 todas, al reves de como vuela el
+L 0x8859 aguila_nueva
+C 0x8859 por donde entra?
+C 0x885C no cabe
+C 0x8862 en la demostracion, una de cada cuatro
+L 0x8867 aguila_hueco
+C 0x8870 una que este escondida
+C 0x8874 no hay
+C 0x8875 su Y
+C 0x8877 su X
+C 0x8879 hacia donde va
+C 0x887C el dibujo
+C 0x8880 azul claro: la lenta
+C 0x8889 segun el nivel
+C 0x888B blanca: la rapida
+L 0x888E nubes  Las diez nubes: quietas en el aire, se mueven con el paisaje
+C 0x8896 al mismo paso que el
+C 0x889A y las aguilas tendran que descontarlo
+C 0x889B diez
+C 0x88A0 al reves de como vuela el
+C 0x88A5 los dibujos
+L 0x88A8 nube_cara
+C 0x88A9 una enfadada?
+C 0x88AF cambia de cara
+L 0x88B3 nube_siguiente
+C 0x88B9 por donde entra?
+C 0x88BC no cabe
+C 0x88C6 una que este escondida
+C 0x88CA no hay
+C 0x88CB su Y
+C 0x88CD su X
+C 0x88D0 la grande
+C 0x88D2 blanca
+C 0x88D5 una de cada dos
+C 0x88D7 la pequena
+C 0x88D9 al azar
+C 0x88E2 si ya hay guia, no sale otra
+C 0x88E4 rosa: trae al pajaro guia
+L 0x88E6 nube_color
+C 0x88EF segun el nivel
+C 0x88F1 gris y enfadada: frena
+L 0x88F7 guia  El pajaro que sale de la nube rosa: va por el mapa hasta el destino, y alli se queda un rato
+C 0x88FB no hay
+C 0x88FF el destino. Son 32 menos en pantalla, por el bit 7 de su color: queda a la izquierda
+C 0x8904 y un poco mas arriba
+C 0x890D un cuadro de cada dos
+C 0x8911 rojo o blanco
+L 0x8915 guia_alas
+C 0x8916 mueve las alas
+C 0x891D ya esta a su altura?
+C 0x8923 y a lo ancho?
+L 0x8926 guia_acerca
+L 0x892C guia_un_punto  Un punto mas cerca
+C 0x892D ya esta
+C 0x892E hacia abajo, o a la derecha
+C 0x8932 o al reves
+L 0x8934 guia_un_punto_mas
+L 0x8937 guia_llegado
+C 0x893A 254 cuadros en el sitio
+C 0x893E y se va
+B 0x8942 ===== PARTE 5: LA LLEGADA Y EL GOLPE =====
+L 0x8942 parte_llegada
+C 0x8945 la demostracion se acaba aqui
+D 0x894E 0x8956 t_llegada  0: que ha pasado. 1: golpeado, da vueltas. 2: la pagina de tierra. 3: el aterrizaje
+F 0x894E w4
+L 0x8956 llegada_que
+C 0x8957 la musica de tierra, sin pedir
+C 0x895A y los sorteos, a cero
+C 0x8960 la musica del despegue siguiente
+C 0x8963 la de haber llegado
+C 0x896A ha llegado
+C 0x896C la del golpe
+L 0x8972 llegada_pinta
+C 0x8973 atendido
+C 0x8976 48 cuadros de espera
+C 0x897B fuera del bucle de IDLE
+C 0x897C la provincia de debajo
+C 0x897F el centro, para PAINT
+C 0x8981 A = la X
+C 0x8987 B = la Y. El BASIC pinta la provincia y vuelve a llamar a IDLE
+L 0x898A deja_byte
+L 0x8994 golpe_vueltas
+C 0x8999 cada tres cuadros
+C 0x899E ya van quince
+C 0x89A2 las ocho direcciones, una detras de otra
+C 0x89A5 da vueltas
+L 0x89A9 golpe_vueltas_fin
+L 0x89AE llegada_tierra
+C 0x89B2 un cuadro, o los que falten
+C 0x89B3 la pagina de tierra
+C 0x89B6 ocho bytes: solo Karamaru
+C 0x89BD golpeado: no hay letreros
+C 0x89C0 diez casillas
+C 0x89C9 blanco sobre el cielo
+C 0x89D5 el nombre de la provincia
+C 0x89DC lo famoso: diez letras de la BIOS
+C 0x89DF desde la casilla 2
+L 0x89E2 famoso_letra
+C 0x89E7 la letra de la BIOS
+C 0x89EE por ocho
+C 0x89F8 a su casilla
+L 0x8A07 famoso_icono
+C 0x8A03 que es: un sitio, una fiesta o una cosa
+C 0x8A07 13 bytes cada dibujo
+C 0x8A11 la casilla F0
+C 0x8A1A y su color
+C 0x8A22 dos cifras
+C 0x8A28 una provincia mas
+C 0x8A2F en las casillas 54
+C 0x8A35 el edificio
+C 0x8A39 cinco pisos
+L 0x8A3B edificio_piso
+C 0x8A3C una fila lisa
+C 0x8A3F once casillas
+C 0x8A41 pared, ventana, pared...
+L 0x8A43 edificio_ventana
+C 0x8A47 cambia una por otra
+C 0x8A4D la fila de abajo
+C 0x8A54 y dos filas lisas
+C 0x8A5A la puerta
+C 0x8A5D 3 x 2
+C 0x8A66 las dos esquinas de arriba
+C 0x8A67 2 x 4
+C 0x8A72 y la otra
+C 0x8A7A de la ultima a la primera
+C 0x8A7D dieciseis personas
+L 0x8A7F gente
+C 0x8A86 la cabeza y el cuerpo
+C 0x8A8A las cuatro primeras
+C 0x8A8E las demas, con otro color detras
+L 0x8A90 gente_que
+C 0x8A93 1 x 2
+C 0x8A98 las seis ultimas
+C 0x8A9A solo la cabeza
+L 0x8A9B gente_pon
+C 0x8AA2 86 bytes: con el rodillo y los fuegos
+L 0x8AA5 tierra_sprites
+C 0x8AAD D1: escondidos
+C 0x8AB4 como empiezan
+L 0x8AB9 paso_siguiente  El paso que viene dentro de esta parte
+L 0x8ABE llegada_aterriza
+C 0x8ABE los fuegos, si ya estan las 47
+C 0x8AC6 cada tres cuadros
+C 0x8ACC el avion y su letrero
+C 0x8AD6 ha acabado
+C 0x8AD7 quince sprites
+L 0x8ADA sprites_tierra  BC bytes de 0xE333, desde el sprite 2
+L 0x8AE4 aterriza_paso
+C 0x8AE8 la gente
+D 0x8AF1 0x8AF7 t_aterriza  0: baja. 1: el rodillo pinta la capital. 2: espera a la musica
+F 0x8AF1 w3
+L 0x8AF7 aterriza_baja
+C 0x8AFB cuatro puntos cada vez, hasta 112
+C 0x8AFE cayendo
+C 0x8B01 golpeado
+C 0x8B03 hasta 72: encima del edificio
+C 0x8B08 mueve las alas
+C 0x8B0D la otra postura
+L 0x8B10 aterriza_baja_mas
+C 0x8B14 aun baja
+C 0x8B1A posado
+C 0x8B1D 16 cuadros
+C 0x8B21 o estrellado
+C 0x8B24 y sin esperar
+L 0x8B26 aterriza_quieto
+L 0x8B36 aterriza_escribe
+C 0x8B3B cada cuatro pasos
+C 0x8B42 golpeado: nada que escribir
+C 0x8B48 ha acabado
+C 0x8B4A una vez si y otra no
+C 0x8B55 dos casillas: media letra
+C 0x8B5E la fila de abajo
+L 0x8B61 aterriza_rodillo
+C 0x8B64 los tres sprites del rodillo
+L 0x8B66 aterriza_rodillo_baja
+C 0x8B66 cuatro puntos hacia abajo
+L 0x8B71 aterriza_escrito
+C 0x8B71 48 pasos
+L 0x8B76 aterriza_siguiente
+L 0x8B7B aterriza_espera
+C 0x8B7E hasta que acabe la musica
+C 0x8B83 el aterrizaje, desde el principio
+C 0x8B85 y la llegada
+C 0x8B87 sortear otro destino
+C 0x8B8E ha llegado bien
+C 0x8B90 golpeado
+C 0x8B91 el mismo destino: al despegue
+C 0x8B96 una vida menos
+C 0x8B97 quedan
+C 0x8B9A la musica del final
+C 0x8B9D la parte 6
+C 0x8BA0 el sprite 4C
+C 0x8BAB tres dibujos: Karamaru con una aureola
+C 0x8BB6 "GAME  OVER"
+L 0x8BB9 mensaje  Doce letras de HL en el centro de la pagina de tierra
+B 0x8BC2 ===== PARTE 6: EL FINAL =====
+L 0x8BC2 parte_final  Karamaru sube al cielo mientras dura la musica
+C 0x8BC5 acabada: a la portada
+C 0x8BCA tres sprites
+C 0x8BCD ya se ha ido
+L 0x8BD0 final_sube
+C 0x8BD0 un punto hacia arriba
+C 0x8BDA doce bytes
+L 0x8BE1 a_la_portada
+C 0x8BE1 fuera del bucle de IDLE
+C 0x8BE5 A = 1: el programa vuelve a la linea 20
+L 0x8BED deja_a
+L 0x8BF2 musica_tierra  Cuando calla la de la llegada empieza la de tierra; si son las 47, la de la vuelta completa y una vida mas
+C 0x8BF5 aun suena
+C 0x8BFB ya esta pedida
+C 0x8BFC pedida
+C 0x8C03 la de siempre
+C 0x8C05 las 47?
+C 0x8C08 la de la vuelta entera
+C 0x8C0C seis?
+C 0x8C0D es el maximo
+C 0x8C11 una vida mas
+L 0x8C12 enhorabuena
+C 0x8C12 "shuku": enhorabuena
+C 0x8C15 en el hueco de "siguiente"
+C 0x8C23 "nihon isshuu": la vuelta a Japon
+C 0x8C26 en el del nombre
+L 0x8C2C suma_vuelta
+C 0x8C2F en las casillas 50
+C 0x8C32 una cifra: tras la 9, la 0
+L 0x8C3F suma_uno  Uno mas en un numero de B cifras; HL, la ultima
+C 0x8C43 sin llevarse nada
+C 0x8C44 un 0, y a la de delante
+L 0x8C4A pon_vidas  A cuervos, abajo a la derecha
+C 0x8C4B la fila 22
+C 0x8C50 siete casillas
+C 0x8C53 en blanco
+C 0x8C58 ninguna
+L 0x8C5B pon_vidas_otra
+C 0x8C5B un cuervo
+L 0x8C64 borra_mensaje
+C 0x8C67 cielo
+C 0x8C69 doce casillas
+L 0x8C70 avion  Cuatro puntos a la derecha. Cada dieciseis deja detras un trozo del letrero
+C 0x8C70 los dos sprites
+L 0x8C76 avion_sprite
+C 0x8C7A ha pasado de 32?
+C 0x8C82 aun con el bit que le resta 32?
+C 0x8C85 fuera
+C 0x8C88 y otra vez desde 0: es el mismo sitio
+L 0x8C8B avion_sprite_x
+L 0x8C8C avion_borde
+C 0x8C8D el final de la pantalla?
+C 0x8C92 escondido
+L 0x8C95 avion_otro
+C 0x8C9E aun no asoma
+C 0x8C9F cada 16 puntos
+C 0x8CA9 el final?
+C 0x8CAF nada mas
+C 0x8CB6 una letra: 2 x 2
+L 0x8CC0 avion_mensaje
+C 0x8CC0 y lo que va al centro: el icono y lo famoso
+L 0x8CD0 que_hay_debajo  Busca la provincia que hay bajo el punto. Si es el destino, ha llegado. Si ha cambiado, escribe su nombre
+C 0x8CD3 el punto?
+C 0x8CD6 la busca
+C 0x8CE0 no es el destino
+C 0x8CE6 tampoco
+C 0x8CE8 las que faltaban por mirar
+C 0x8CEF su marca: visitada
+C 0x8CF3 la parte 5
+C 0x8CF8 una mas
+C 0x8CFA 15 sorteos ya gastados
+L 0x8CFC debajo_cambia
+C 0x8CFD sin cambios
+C 0x8D06 distinta
+C 0x8D0C es la misma
+L 0x8D0E debajo_nombre
+C 0x8D12 su nombre, abajo
+L 0x8D16 debajo_apunta
+L 0x8D1A le_toca  Acarreo si el sprite de HL no toca el centro (D, E)
+C 0x8D1C mas abajo
+C 0x8D1F 16 puntos antes
+C 0x8D22 mas arriba
+C 0x8D26 mas a la derecha
+C 0x8D28 16 puntos antes
+C 0x8D2B mas a la izquierda
+C 0x8D2D le toca
+L 0x8D2F no_le_toca
+B 0x8D31 ===== LOS GOLPES =====
+L 0x8D31 golpes
+C 0x8D31 el tiempo, en pantalla
+C 0x8D34 se ha acabado?
+C 0x8D38 como si le hubieran dado
+C 0x8D3A el sitio de Karamaru, 8 puntos antes; las aguilas llevan 32 de mas en la X porque su color tiene el bit 7
+C 0x8D3D las aguilas
+L 0x8D42 golpe_aguila
+C 0x8D45 no le toca
+L 0x8D47 golpeado
+C 0x8D4A la parte 5
+C 0x8D4E ha perdido la vida
+C 0x8D51 15 cuadros quieto
+L 0x8D58 golpe_aguila_otra
+C 0x8D5D las nubes
+L 0x8D62 golpe_nube
+C 0x8D65 no le toca
+C 0x8D69 su color
+C 0x8D6A blanca: la atraviesa
+C 0x8D6E rosa?
+C 0x8D72 enfadada: se le pasa
+C 0x8D75 y es una nube grande
+C 0x8D77 32 cuadros por paso
+C 0x8D79 Karamaru, frenado
+L 0x8D7E golpe_guia
+C 0x8D80 hay guia, y para un buen rato
+C 0x8D83 sale de donde estaba la nube
+C 0x8D8A que desaparece
+C 0x8D93 el dibujo del pajaro
+C 0x8D96 y su color, el rojo
+L 0x8D9A golpe_nube_otra3
+L 0x8D9B golpe_nube_otra2
+L 0x8D9C golpe_nube_otra
+L 0x8D9F pon_sprites  A la VRAM: el punto del mapa (o el guia, uno cada cuadro), las aguilas y las nubes
+C 0x8DA6 solo el punto
+C 0x8DAB un cuadro
+C 0x8DAE el punto
+C 0x8DB0 y otro el guia
+L 0x8DB3 pon_punto
+C 0x8DB4 el sprite 1
+C 0x8DC0 del 15 en adelante
+C 0x8DC3 dieciseis sprites
+L 0x8DCA salta  Detras de cada call a esta rutina va una tabla de direcciones: salta a la numero A
+C 0x8DCA la tabla
+C 0x8DCB a dos bytes
+C 0x8DD0 la direccion
+C 0x8DD4 y no vuelve
+L 0x8DD5 pon_tiempo
+C 0x8DD8 las casillas 24
+C 0x8DDB tres cifras
+L 0x8DDD pon_cifras  B cifras de HL, en grande, desde la casilla de DE
+C 0x8DE1 los diez dibujos
+C 0x8DE4 32 bytes cada uno
+L 0x8DE7 pon_cifras_busca
+L 0x8DEE pon_cifras_una
+C 0x8DF0 a la VRAM
+C 0x8DF5 la siguiente
+L 0x8DFC por_donde_entra  Da la Y en E y la X en D de lo que va a entrar, desde un borde. Acarreo si alli ya hay bastantes sprites
+C 0x8DFF impar
+C 0x8E02 por los lados?
+C 0x8E06 hay sitio?
+C 0x8E0A la X, al azar
+C 0x8E0B por arriba
+C 0x8E0F hacia abajo
+C 0x8E11 o por abajo
+L 0x8E15 entra_de_lado
+C 0x8E15 una altura libre
+C 0x8E1A por la izquierda
+C 0x8E20 o por la derecha
+L 0x8E22 entra_comprueba
+C 0x8E22 fuera de la pantalla?
+C 0x8E26 no vale
+L 0x8E28 entra_vale
+L 0x8E2A hueco  Busca un sprite escondido entre B, cada DE bytes. Z si lo hay
+C 0x8E2D D0-DF: escondido
+C 0x8E33 ninguno
+L 0x8E36 edificio_fila  Once casillas de pared, y a la fila de abajo
+C 0x8E36 la pared
+D 0x8E43 0x8E4A t_puerta  La puerta del edificio: 3 x 2 casillas (la septima no se usa)
+F 0x8E43 3,4
+D 0x8E4A 0x8E52 t_esquina  Cada esquina de arriba del edificio, recortada: 2 x 4 casillas de cielo
+F 0x8E4A 2
+L 0x8E52 fuegos  Con las 47 visitadas: ocho fuegos artificiales que cambian de color
+C 0x8E55 las 47?
+C 0x8E5C parpadean
+C 0x8E5F ocho
+C 0x8E61 el color del primero
+L 0x8E65 fuego
+C 0x8E65 le toca?
+C 0x8E69 cada vez
+C 0x8E6B el color que sigue
+C 0x8E6F desde el blanco
+C 0x8E71 y espera 31
+L 0x8E73 fuego_color
+C 0x8E75 a su sprite
+L 0x8E76 fuego_otro
+L 0x8E7F anima_gente  Cada vez, una de las dieciseis personas, al azar, levanta o baja un brazo
+C 0x8E7F la musica
+C 0x8E86 de 0 a 15
+C 0x8E89 donde esta cada una
+L 0x8E8C anima_cual
+L 0x8E94 anima_donde
+C 0x8E98 la casilla de antes
+C 0x8E99 el brazo izquierdo
+C 0x8E9D ese brazo
+C 0x8E9F o la de despues
+C 0x8EA1 el derecho
+L 0x8EA2 anima_quita
+C 0x8EA4 lo levanta
+C 0x8EA6 lo baja
+L 0x8EA8 anima_clase
+C 0x8EAC las cuatro primeras
+C 0x8EB1 bajarlo: la casilla del suelo
+L 0x8EB3 anima_clase_2
+C 0x8EB7 de la 4 a la 9
+C 0x8EBF era bajarlo?
+C 0x8EC3 pues la pared
+L 0x8EC5 anima_pon
+C 0x8EC8 el 1 es el cielo
+L 0x8ECC anima_escribe
+B 0x8ED0 ===== LA PAGINA DE TIERRA =====
+L 0x8ED0 pagina_tierra  La segunda tabla de nombres, en 0x3C00: el paisaje de la provincia, cinco nubes y los numeros
+C 0x8ED3 cielo
+C 0x8ED5 768 casillas
+C 0x8EDB D1: escondidas
+C 0x8EDD las seis aguilas
+C 0x8EE6 y todos los sprites
+C 0x8EEF R#2: esta pagina
+C 0x8EF8 blanco sobre el cielo
+C 0x8EFB tres grupos de 16 casillas
+C 0x8F04 y dos mas
+C 0x8F0E ocho casillas
+C 0x8F1B las 48 a 4F: el fondo de "siguiente"
+C 0x8F21 negro sobre blanco
+C 0x8F25 las 80 a 8F: el letrero de la capital
+C 0x8F2B "youkoso": bienvenido
+C 0x8F31 y una nube
+C 0x8F3D golpeado?
+C 0x8F40 siempre en el monte
+L 0x8F42 tierra_paisaje
+C 0x8F43 las seis palabras de cada paisaje
+C 0x8F46 a 12 bytes
+L 0x8F49 tierra_paisaje_busca
+C 0x8F4C 1: los dibujos
+C 0x8F50 las casillas 24 a 2E
+C 0x8F58 en los dos tercios de abajo
+C 0x8F60 y las A0 a AF
+C 0x8F6C 2: los colores de las primeras
+C 0x8F7C 3: y los de las otras
+C 0x8F8C 4: cuantas casillas
+C 0x8F92 5: donde empiezan
+C 0x8F97 6: y cuales son
+C 0x8F9B a la tabla de nombres
+C 0x8FA2 cinco nubes
+C 0x8FA6 diez, si le han dado
+L 0x8FA7 tierra_nubes
+C 0x8FA8 donde van
+L 0x8FAB tierra_nube
+C 0x8FB1 2 x 2
+C 0x8FBE los numeros grandes
+C 0x8FC4 la vuelta
+C 0x8FCD y las visitadas
+C 0x8FD6 blanco sobre el cielo
+L 0x8FD8 color_numeros  A: el color de las casillas del tiempo, de la vuelta y de las visitadas; y los de la gente
+C 0x8FE3 y las 50 a 5B: la vuelta y las visitadas
+C 0x8FEB los colores de las casillas 4 y 5
+C 0x8FF1 en el segundo y el tercer tercio
+C 0x8FF9 y los de la 8 y la 9
+L 0x9004 color_comprimido  Lee cuantos y que color hasta un 0, y lo pone A veces. Donde el fondo es 0 pone el color del cielo
+L 0x900B color_comprimido_otro
+C 0x900D el final
+C 0x9012 lleva fondo?
+C 0x901A no: el del cielo
+L 0x901D color_comprimido_pon
+L 0x901E color_comprimido_mas
+L 0x9024 color_comprimido_fin
+D 0x902C 0x9037 color_gente  Las casillas 4 y 5, una persona de pie: pelo, cara y ropa, con el cielo detras
+F 0x902C 2,2,2,2,2,1
+D 0x9037 0x903A color_brazos  Las casillas 8 y 9, los brazos levantados
+L 0x903A lee_palabra  HL = la palabra a la que apunta HL. DE, detras
+L 0x9040 juega_alguien  Z si es la demostracion
+L 0x9045 pon_alas  Karamaru volando hacia A (de 1 a 8), cada vez con las alas de otra forma
+C 0x9045 un sprite antes
+C 0x9048 32 bytes por direccion
+L 0x904C pon_alas_busca
+C 0x9054 par o impar
+C 0x9055 una postura
+C 0x905B o la otra
+L 0x905E pon_alas_ya
+C 0x9060 el cuerpo, negro: las casillas 20 a 23
+C 0x906C la otra capa
+C 0x9070 lo blanco: el sprite 0
+L 0x9077 mueve_karamaru  Los dos sprites de HL y HL+200, al 50 y al 54, y los mueve B puntos. Z si ya estan en C
+C 0x9077 el sprite 50
+C 0x907B 32 bytes
+C 0x9085 la otra capa
+C 0x908E el 54
+C 0x9096 los dos a la vez
+C 0x909F ya?
+B 0x90A1 ===== QUE PROVINCIA HAY DEBAJO =====
+L 0x90A1 busca_provincia  La primera de las 47 cuyo rectangulo contiene el punto. HL queda en su tercer byte; acarreo si es mar
+C 0x90A3 las fichas
+L 0x90A6 busca_provincia_otra
+C 0x90A6 la Y del centro
+C 0x90A9 la del punto
+C 0x90AD cuanto se puede apartar, en los cuatro bits altos
+C 0x90B2 se aparta mas?
+C 0x90B8 la X del centro
+C 0x90BA la del punto
+C 0x90BE en los cuatro bajos
+C 0x90C2 es esta
+L 0x90C3 busca_provincia_no
+C 0x90C3 la ficha siguiente
+C 0x90C9 las tres nubes que hay detras de la ultima ficha
+C 0x90CA mar
+L 0x90CC esta_cerca  Sin acarreo si E esta entre D-A y D+A
+C 0x90D0 por abajo
+C 0x90D4 no llega
+C 0x90D7 por arriba
+C 0x90DC se pasa
+L 0x90DF si_esta_cerca
+L 0x90E1 bordes_libres  Acarreo si algun sprite esta por debajo de la linea 128
+C 0x90E1 las aguilas y las nubes
+L 0x90E6 bordes_libres_otro
+C 0x90EB por arriba: vale
+C 0x90EF escondido: vale
+C 0x90F1 entre 128 y 191?
+L 0x90F5 bordes_libres_sigue
+L 0x90FD altura_libre  A = C + 16 si ningun sprite cae por esa altura. Acarreo si alguno molesta
+L 0x9102 altura_libre_otro
+C 0x9105 la misma
+C 0x9107 aun mas abajo que el
+L 0x910A altura_libre_32
+C 0x910A 32 puntos
+C 0x910D cae dentro
+L 0x9110 altura_libre_sigue
+C 0x9117 en medio del hueco
+L 0x911B no_vale
+B 0x911D ===== EL PAISAJE QUE SE MUEVE =====
+L 0x911D mueve_al_reves  B sprites desde HL, lo contrario de lo que vuela Karamaru
+C 0x911F los pasos de las ocho direcciones
+L 0x9125 mueve_al_reves_busca
+C 0x912B del reves
+C 0x9130 y a lo ancho tambien
+L 0x9134 mueve_varios
+C 0x9136 uno
+L 0x9142 mueve_sprite  Suma E a la Y y D a la X. Si se sale del hueco, lo esconde
+C 0x9143 ya escondido
+C 0x9147 la Y
+C 0x9149 cae en la D0?
+C 0x914D no
+L 0x914F mueve_sprite_esconde
+L 0x9151 mueve_sprite_x
+C 0x9153 la X
+C 0x9155 mas de 168?
+C 0x9157 aun se ve
+C 0x9159 escondido
+B 0x915D ===== LOS DIBUJOS =====
+L 0x915D descomprime  C grupos de ocho bytes, de HL a DE. Un bit por byte: 1, viene uno nuevo; 0, el mismo de antes
+C 0x915D los ocho bits
+L 0x9160 descomprime_bit
+C 0x9164 el nuevo
+L 0x9168 descomprime_igual
+C 0x9168 el de antes
+L 0x916B descomprime_pon
+C 0x9171 el grupo siguiente
+L 0x9175 colores_varios  Cuantos y que color, hasta un 0
+C 0x9178 el final
+L 0x9186 del_reves  El dibujo de 32 bytes que hay en BC + HL, de arriba abajo
+C 0x9189 la columna izquierda
+C 0x918D 16 bytes, de atras adelante
+C 0x9190 y la derecha
+L 0x9192 del_reves_columna
+C 0x9193 16 filas
+L 0x9195 del_reves_fila
+L 0x919D en_espejo  El dibujo de 32 bytes que hay en HL + BC - 32, de derecha a izquierda
+C 0x91A2 la columna derecha pasa a la izquierda
+C 0x91A6 y la izquierda a la derecha
+L 0x91A9 en_espejo_columna
+L 0x91AC en_espejo_fila
+C 0x91AE ocho puntos
+L 0x91B0 en_espejo_punto
+C 0x91B1 al otro lado
+L 0x91BD pon_nombre_debajo  El nombre de la provincia, en las casillas 40 a 4F
+L 0x91C0 pon_nombre  Tres letras y el kanji de provincia. HL, el byte de antes de la primera
+C 0x91C1 "ken": provincia
+L 0x91C3 pon_tres_letras  Tres letras y detras C. Si la primera es 0, 1, 2 o 3, esa es la que va detras
+C 0x91C4 de 0 a 3?
+C 0x91C9 va detras: "to", "dou" o "fu"
+C 0x91CA y en su sitio, un hueco
+L 0x91CC pon_letras
+L 0x91CE pon_letras_otra
+C 0x91D7 la que va detras
+L 0x91D8 pon_letra  El dibujo A, de 16 x 16, en DE de los tres tercios
+C 0x91DB el primer dibujo
+C 0x91DE lo que ocupa cada uno
+L 0x91E1 pon_letra_busca
+C 0x91F0 cuatro casillas
+C 0x91F7 32 bytes
+L 0x91FE letras_azules  Blanco sobre azul claro
+L 0x9200 letras  Copia las letras de la BIOS a las casillas A0, C0 y E0. A, el color
+C 0x9204 donde tiene las letras la BIOS
+C 0x9207 desde el "0"
+C 0x920B la casilla A0
+C 0x920E tres grupos
+L 0x9210 letras_grupo
+C 0x9211 16 letras
+C 0x9219 32 casillas mas alla
+L 0x9221 letras_propias
+C 0x9222 la flecha, el (C) y el punto
+C 0x9225 las casillas EB, EC y ED
+C 0x9237 la flecha, en rojo
+L 0x9247 color_letras  Los seis grupos de casillas, del color A
+C 0x924A seis grupos
+L 0x924C color_grupos  D grupos de 16 casillas, uno de cada dos, en los tres tercios
+L 0x924E color_grupos_tercio
+L 0x9251 color_grupos_uno
+C 0x925B el siguiente, dos mas alla
+C 0x9261 el otro tercio
+L 0x926A tres_tercios  BC bytes de HL a DE, en los tres tercios de la pantalla
+L 0x926C varios_tercios
+L 0x926D varios_tercios_otro
+C 0x9275 el tercio siguiente
+C 0x9281 HL y DE, detras de lo copiado
+L 0x9286 borra_hueco  Las 17 columnas de la izquierda, a A. Y un trozo de la fila 2, en blanco
+C 0x9289 24 filas
+L 0x928B borra_hueco_fila
+C 0x928D 17 casillas
+C 0x929E lo que hay detras del tiempo
+C 0x92A6 todos los sprites
+C 0x92AC escondidos
+L 0x92B2 pon_fila  B casillas de HL en DE
+L 0x92B4 pon_bloque  B casillas por C filas, de HL a DE
+C 0x92BB una fila
+C 0x92BF la de abajo
+C 0x92C5 y lo que sigue en la ROM
+L 0x92CB a_cero  BC bytes desde HL
+L 0x92CC rellena  BC bytes desde HL, con A
+B 0x92D4 ===== LA INTERRUPCION =====
+L 0x92D4 interrupcion  H.TIMI: el azar, el reloj, los mandos y la musica
+C 0x92D5 R: lo que han ido gastando las instrucciones
+C 0x92DD volando?
+C 0x92E5 aun no ha pasado un segundo
+C 0x92E7 otros 60 cuadros
+C 0x92EC tres cifras
+L 0x92EE reloj_cifra
+C 0x92F0 de esta se puede quitar
+C 0x92F2 la de delante
+C 0x92F5 todo ceros: se acabo el tiempo
+L 0x92FC reloj_quita
+L 0x92FE reloj_nueves
+C 0x92FE era la ultima?
+C 0x9303 un 9 en las de detras
+L 0x9308 reloj_aviso
+C 0x9313 no acaba en 0
+C 0x9315 cada diez segundos, un aviso
+L 0x9317 reloj_ultimos
+C 0x9319 quedan mas de nueve
+C 0x931F acabado el anterior?
+C 0x9325 los nueve ultimos, uno por segundo
+L 0x9327 int_sonido
+C 0x932D en la demostracion, sin musica
+C 0x9333 acaban de pulsar
+C 0x933A no esta volando
+C 0x933E algo ya pedido
+C 0x9340 el fondo del vuelo
+L 0x9342 int_sonido_pide
+C 0x9346 en la pantalla del mapa y en la salida, nada
+L 0x934B int_mandos
+C 0x934B sin pulsar nada
+C 0x9351 con la bola no se mira el teclado
+C 0x9357 los cursores y la barra
+C 0x935C y el mando 1
+L 0x935F int_mando2
+C 0x9361 el mando 2. Con la bola, ella
+C 0x9368 en la demostracion se mueve solo
+C 0x936E la musica
+C 0x9373 ha pasado un cuadro
+L 0x9378 mueve_solo  Lo que hace la demostracion: una direccion al azar cada 48 cuadros, y corriendo
+C 0x937E ya toca
+C 0x9380 nada
+L 0x9382 mueve_solo_nueva
+C 0x9384 al azar
+C 0x9386 de 0 a 7
+C 0x9388 de 1 a 8
+C 0x9389 y el boton
+L 0x938C empieza_sonido  Pone en las voces lo que pida 0xE31E
+C 0x9393 en la demostracion, nada
+L 0x9397 empieza_sonido_hay
+C 0x939B el 1 y el 2, sin esperar
+C 0x939F el 3 y el 4
+C 0x93A3 solo cuando ha acabado el anterior
+L 0x93A7 empieza_sonido_ya
+C 0x93AA nada pedido
+C 0x93AB atendido
+C 0x93AE cuatro antes de la tabla, menos lo que se suma ahora
+L 0x93B1 empieza_sonido_busca
+C 0x93B5 su ficha
+C 0x93BD el 1 y el 2: solo la voz C
+C 0x93C2 el 3 y el 4: la B y la A
+L 0x93C4 empieza_voz_c
+C 0x93C8 que, cuanto mide y por donde va
+C 0x93CD los avisos no llevan mas
+C 0x93CF que suenen ya
+L 0x93DC empieza_voces_ab
+L 0x93EB voz_a_acabada  Z si la voz A ha llegado al final
+L 0x93EE voz_acabada
+C 0x93EF lo que mide
+L 0x93F0 voz_acabada_mira
+D 0x93F2 0x9408 t_sonidos  Donde esta la ficha de cada sonido, del 1 al 11
+F 0x93F2 w
+B 0x9408 ===== LOS MANDOS =====
+L 0x9408 mando  Suma a B lo que pide el mando A: direccion y boton. El boton en la demostracion empieza a jugar
+C 0x940F sin bola
+C 0x9412 la bola
+L 0x9417 mando_normal
+L 0x941A mando_boton
+C 0x941B con lo de los otros
+C 0x9424 sin pulsar
+C 0x9425 el bit 6
+C 0x942D jugando
+C 0x942F era la demostracion: ahora se juega
+C 0x9431 y avisa
+L 0x9433 bola  La direccion que lleva la bola, de 1 a 8. Cada eje se lee aparte
+C 0x9433 lo que ha rodado
+C 0x9436 a lo ancho
+C 0x9439 el bit 7: rueda a un lado
+C 0x943C izquierda
+L 0x9440 bola_derecha
+C 0x9443 derecha
+L 0x9445 bola_alto
+C 0x9447 R#15
+C 0x9449 la patilla 8, al otro eje
+C 0x944E lo que ha rodado
+C 0x9451 a lo alto
+C 0x9457 arriba
+L 0x945B bola_abajo
+C 0x945E abajo
+L 0x9460 bola_junta
+C 0x9461 las dos sumadas
+C 0x9464 impar: solo una de las dos
+C 0x9466 8: arriba y a la izquierda, o derecha y abajo
+L 0x946E bola_media
+C 0x946E la mitad: la diagonal
+L 0x946F bola_fin
+C 0x9472 la patilla 8, como estaba
+L 0x9479 bola_lee  Lo rodado, con signo: de -8 a 7
+C 0x9479 R#14: las cuatro lineas
+C 0x9480 el 8 es estar quieta
+C 0x9485 negativo
+L 0x9488 bola_suaviza  De lo rodado a parado, a un lado o a otro, segun esta vez y la anterior
+C 0x9488 de 0 a 15
+C 0x948A la tabla
+C 0x9492 lo de la otra vez
+C 0x9495 lo de ahora, para la que viene
+C 0x9497 parada, 80 o 40
+D 0x949A 0x94AA t_bola  Que es cada velocidad de la bola: 8, 4 o nada
+L 0x94AA hay_bola  Sin acarreo si en el mando 2 contesta una bola
+C 0x94AC la patilla 8
+C 0x94B1 y otra vez abajo
+C 0x94BB las cuatro lineas
+C 0x94BD parada contesta un 8
+C 0x94C0 no la hay
+B 0x94C2 ===== DATOS =====
+D 0x94C2 0x94EA t_niveles  Ocho niveles de cinco bytes: aguilas rapidas, nubes enfadadas, un punto mas de velocidad, letras tapadas y color del cielo
+F 0x94C2 5
+D 0x94EA 0x9517 n_kara  KARA y el kanji de maru: 15 x 3 casillas
+F 0x94EA 15
+D 0x9517 0x9532 n_chindouchuu  Los tres kanji de chindouchuu: 9 x 3
+F 0x9517 9
+D 0x9532 0x953D t_hal  "(C) HAL  1984"
+D 0x953D 0x9540 t_by  "BY "
+D 0x9540 0x954B t_katsuhiko  "KATSUHIKO.K"
+D 0x954B 0x9553 t_norico  "NORICO.Y"
+D 0x9553 0x9559 t_isao  "ISAO.D"
+D 0x9559 0x9568 t_un_jugador  "1 PLAYER ONLY", con su flecha
+D 0x9568 0x956C n_vuelta  La vuelta: una cifra de 2 x 2 casillas
+F 0x9568 2
+D 0x956C 0x9574 n_visitadas  Las visitadas: dos cifras
+F 0x956C 4
+D 0x9574 0x9580 n_tiempo  El tiempo: tres cifras
+F 0x9574 6
+D 0x9580 0x9584 s_punto  El punto del mapa al empezar: Y, X, dibujo y color. Esta en Tokio
+D 0x9584 0x9588 s_karamaru  La capa blanca de Karamaru, en el centro del hueco
+D 0x9588 0x958C s_tapa  Los que tapan el borde del hueco: el sprite 78, en x = 136
+D 0x958C 0x9590 n_karamaru  La capa negra: cuatro casillas
+F 0x958C 2
+D 0x9590 0x95B8 n_destino  El nombre del destino y el de su capital: 8 x 5
+F 0x9590 8
+D 0x95B8 0x95C8 n_debajo  El de la provincia que hay debajo: 8 x 2
+F 0x95B8 8
+D 0x95C8 0x95CE t_target  "TARGET"
+D 0x95CE 0x95D9 t_no_usado  "1 PLAY ONLY". No lo escribe nadie
+D 0x95D9 0x95E4 t_start_point  "START POINT"
+D 0x95E4 0x95EA t_select  "SELECT"
+D 0x95EA 0x95ED t_use  "USE"
+D 0x95ED 0x95F6 t_joy_stick  "JOY STICK"
+D 0x95F6 0x95FF t_or_cursol  "OR CURSOL"
+D 0x95FF 0x9609 t_game_start  "GAME START"
+D 0x9609 0x9618 t_attack  "ATTACK OR SPACE"
+D 0x9618 0x9624 t_ready  "PLAYER READY"
+D 0x9624 0x9630 t_game_over  "GAME  OVER  "
+D 0x9630 0x9644 n_capital  El letrero de la capital, de arriba abajo: dos casillas cada vez
+F 0x9630 2
+D 0x9644 0x9650 n_famoso  El icono y las diez letras de lo famoso
+D 0x9650 0x965A t_tablas_vdp  Las direcciones del SCREEN 2: nombres 3800, color 2000, dibujos 0000, atributos 3B00 y sprites 1800
+F 0x9650 w5
+D 0x965A 0x966A t_pasos  Los pasos de las ocho direcciones, desde arriba y como las agujas del reloj: lo que baja y lo que va a la derecha
+F 0x965A 2
+D 0x966A 0x967A t_pasos_resto  Otros ocho pasos parecidos, un punto mas largos. No los lee nadie
+F 0x966A 2
+D 0x967A 0x9682 s_posado  Karamaru posado en el suelo
+F 0x967A 4
+D 0x9682 0x9686 s_alma  La aureola, encima de Karamaru
+D 0x9686 0x968E s_llega  Karamaru entrando por arriba
+F 0x9686 4
+D 0x968E 0x9696 s_avion  El avion, por la izquierda
+F 0x968E 4
+D 0x9696 0x96A2 s_rodillo  El rodillo de pintar: tres sprites
+F 0x9696 4
+D 0x96A2 0x96C2 s_fuegos  Los ocho fuegos artificiales
+F 0x96A2 4
+D 0x96C2 0x96D3 t_fuegos  Cuando cambia cada fuego y el color por el que va
+F 0x96C2 1,2
+D 0x96D3 0x96DC t_rodillo  Lo que empieza en 0xE380: 19 pasos, el letrero (9630), la casilla (3D6F), el letrero del avion (96DC) y sus trozos (96F0)
+F 0x96D4 w
+D 0x96DC 0x96F0 t_avion  Donde cae cada trozo del letrero; FFFF y lo que va al centro; 0
+F 0x96DC w
+D 0x96F0 0x970C n_avion  Los siete trozos, de 2 x 2 casillas: siguiente, y el nombre
+F 0x96F0 4
+D 0x970C 0x972C t_gente  Donde esta cada una de las dieciseis personas. Seis estan en 0x3801, en la otra pagina: no se ven
+F 0x970C w8
+D 0x972C 0x9730 n_gente  Cabeza y cuerpo; dos veces, con distinto color detras
+F 0x972C 2
+D 0x9730 0x9734 n_nube  Una nube: 2 x 2 casillas
+F 0x9730 2
+D 0x9734 0x9748 t_nubes  Donde van las nubes: cinco, o las diez si se ha estrellado
+F 0x9734 w
+D 0x9748 0x97AC fichas_sonido  Las fichas de los sonidos: donde empieza cada voz, cuanto mide y por donde va. Los largos llevan tres (C, B y A), el fondo dos y los avisos una
+F 0x9748 w2
+D 0x97AC 0x97B3 t_duraciones  Las duraciones de los bits 4 a 6 de una nota
+D 0x97B3 0x9934 musica  Las melodias, en ordenes de un byte
+F 0x97B3 16
+D 0x9934 0x9D0F provincias  Las 47 provincias, de 21 bytes: Y, X, cuanto se puede apartar el punto, tres letras del nombre, tres de la capital, diez de lo famoso (en letras de la BIOS), que es (1 un sitio, 2 una fiesta, 3 una cosa) y el paisaje
+F 0x9934 21
+D 0x9D0F 0x9D12 t_mar  Tres nubes: el nombre del mar
+D 0x9D12 0x9D15 t_bienvenido  "youkoso" en tres dibujos: bienvenido
+D 0x9D15 0xA7E4 letras_grandes  106 dibujos de 16 x 16, comprimidos: los kanji de las provincias y las capitales, un hueco, dos nubes y "youkoso"
+F 0x9D15 16
+D 0xA7E4 0xA84E largos_letras  Cuanto ocupa el anterior de cada uno; el primero, 0
+F 0xA7E4 16
+D 0xA84E 0xA875 iconos  Tres iconos de 13 bytes: ocho filas y sus colores, comprimidos: un sitio, una fiesta, una cosa
+F 0xA84E 13
+D 0xA875 0xAA11 d_karamaru  Karamaru, comprimido: 12 dibujos volando y 6 mas (posado, estrellado y las dos nubes)
+F 0xA875 16
+D 0xAA11 0xAA91 d_aguila  Las aguilas: arriba y a la izquierda, con las alas de dos formas
+F 0xAA11 32
+D 0xAA91 0xAB0E d_otros  Comprimido: el rodillo, el avion y el pajaro guia
+F 0xAA91 16
+D 0xAB0E 0xAB6E d_fuegos  Sin comprimir: un fuego artificial y las dos caras de la nube enfadada
+F 0xAB0E 32
+D 0xAB6E 0xABAE d_siguiente  "tsugi wa": siguiente
+F 0xAB6E 32
+D 0xABAE 0xAC0E d_enhorabuena  "shuku": enhorabuena, y dos huecos
+F 0xABAE 32
+D 0xAC0E 0xAC8E d_vuelta  "nihon isshuu": la vuelta a Japon
+F 0xAC0E 32
+D 0xAC8E 0xAE70 contorno  El mapa: 241 parejas X, Y. 0,0 levanta el lapiz; 1,0 acaba
+F 0xAC8E 2
+D 0xAE70 0xAF70 n_montes  Paisaje 0: ocho filas de casillas
+F 0xAE70 32
+D 0xAF70 0xAF9E c_casillas  Los colores de las casillas 1 a 15, comprimidos: cuantos y cual. Los cinco ultimos bytes son otros 96 que no llegan a la pantalla
+F 0xAF70 2
+D 0xAF9E 0xAFFE d_casillas  Las casillas 4 a 15: una persona dos veces, sus brazos tres veces, una flor y el cuervo de las vidas
+F 0xAF9E 8
+D 0xAFFE 0xB02E t_paisajes  Los cuatro paisajes: dibujos, sus dos tablas de color, cuantas casillas, donde y cuales
+F 0xAFFE w6
+D 0xB02E 0xB09E d_montes  Paisaje 0, montes: 14 casillas
+F 0xB02E 8
+D 0xB09E 0xB0A3 c_montes  Sus colores
+D 0xB0A3 0xB0AA c_montes_2
+D 0xB0AA 0xB16A d_puerto  Paisaje 1, un puerto: 24 casillas
+F 0xB0AA 8
+D 0xB16A 0xB17B c_puerto
+D 0xB17B 0xB18C c_puerto_2
+D 0xB18C 0xB30C n_puerto  Doce filas
+F 0xB18C 32
+D 0xB30C 0xB38C d_capital  Paisaje 3, la gran ciudad: 16 casillas
+F 0xB30C 8
+D 0xB38C 0xB397 c_capital
+D 0xB397 0xB39E c_capital_2
+D 0xB39E 0xB49E n_capital_grande  Ocho filas
+F 0xB39E 32
+D 0xB49E 0xB576 d_ciudad  Paisaje 2, una ciudad: 27 casillas
+F 0xB49E 8
+D 0xB576 0xB595 c_ciudad
+D 0xB595 0xB5C4 c_ciudad_2
+D 0xB5C4 0xB684 n_ciudad  Seis filas
+F 0xB5C4 32
+D 0xB684 0xB83C d_titulo  Las 55 casillas del titulo
+F 0xB684 8
+D 0xB83C 0xB854 d_letras_propias  La flecha, el (C) y el punto
+F 0xB83C 8
+D 0xB854 0xB85F c_titulo  Los colores del titulo
+D 0xB85F 0xB8BF d_alma  Karamaru con aureola: tres sprites
+F 0xB85F 32
+D 0xB8BF 0xB9FF d_cifras  Las diez cifras, de 16 x 16
+F 0xB8BF 32
+B 0xB9FF ===== LA MUSICA =====
+L 0xB9FF musica_cuadro  Cada interrupcion
+C 0xBA02 toca?
+L 0xBA07 musica_voces
+L 0xBA1D voz_lee
+C 0xBA1D la octava, a C
+D 0xBA52 0xBA62 t_musica  Las rutinas de las ocho ordenes
+F 0xBA52 w8
+L 0xBA62 orden_salta  Con el bit 7 siempre es una nota
+C 0xBA62 lleva la duracion en los bits 4 a 6?
+C 0xBA7F y el volumen
+C 0xBA82 a sonar
+L 0xBA84 orden_envolvente  1n y dos bytes: la forma n y su periodo
+C 0xBA85 la forma
+C 0xBA88 el periodo, la parte alta
+C 0xBA8E y la baja
+C 0xBA94 16: el volumen lo lleva la envolvente
+C 0xBA98 cero: que siga leyendo
+C 0xBAC8 sin envolvente
+C 0xBACD la forma
+C 0xBAD0 R#13
+C 0xBAD8 la parte alta
+C 0xBADB R#12
+C 0xBAE3 R#11
+L 0xBAE8 nota_suena
+C 0xBAE9 FF: hasta el cuadro que viene
+L 0xBAEB nota_octavos
+C 0xBAEE tantas veces la duracion
+C 0xBB00 sin envolvente
+L 0xBB14 orden_repite  70: desde el principio
+C 0xBB1C los tonos
+L 0xBB1A pon_tono  La nota A de la octava C, en la voz B
+C 0xBB56 y los cuatro altos
+L 0xBB59 pon_silencio
+L 0xBB5A pon_volumen
+L 0xBB74 lee_duracion  La de los bits 4 a 6; si son 0, en el byte siguiente
+C 0xBB77 viene detras
+C 0xBB79 de 1 a 7
+C 0xBB7D uno antes de la tabla
+D 0xBBA1 0xBC31 t_tonos  Los tonos: ocho octavas de doce notas de 12 bits, dos en cada tres bytes
+F 0xBBA1 18
+D 0xBC31 0xBC7F t_tonos_resto  Otra copia de un trozo de la misma tabla. No la lee nadie
+F 0xBC31 18
+D 0xBC7F 0xBE00 relleno  Sin usar: FD
+F 0xBC7F 32
+B 0xBE00 ===== EL PROGRAMA EN BASIC =====
+D 0xBE00 0xBE01 antes_del_basic  El cero que tiene que ir delante de la primera linea
+D 0xBE01 0xBE15 basic_10  10 REM "20TH-APR-84"  --  La fecha que dejó puesta quien hizo el cartucho: 20 de abril de 1984
+D 0xBE15 0xBE22 basic_20  20 COLOR 15,4,7  --  Letras blancas, fondo azul y borde azul claro. Aquí se vuelve cuando se acaba la partida
+D 0xBE22 0xBE2F basic_30  30 CALL PRGTOP  --  Comprueba la ROM, prepara la pantalla y borra la memoria del juego
+D 0xBE2F 0xBE3D basic_40  40 DEFINT A,B,C,D  --  A, B, C y D son números enteros: JPGET e IDLE dejan en ellas dos bytes
+D 0xBE3D 0xBE45 basic_50  50 SCREEN 2  --  La pantalla de gráficos, en blanco
+D 0xBE45 0xBE51 basic_60  60 CALL TITLE  --  La portada. Vuelve cuando se pulsa el botón o cuando se acaba el tiempo
+D 0xBE51 0xBE5E basic_70  70 COLOR 15,5,7  --  Ahora el fondo es azul claro: el mar
+D 0xBE5E 0xBE66 basic_80  80 SCREEN 2  --  Pantalla limpia para el mapa
+D 0xBE66 0xBE79 basic_90  90 CALL JPGET (;A,B)  --  El primer punto de una línea
+D 0xBE79 0xBE8C basic_100  100 CALL JPGET (;C,D)  --  Y el siguiente
+D 0xBE8C 0xBE9C basic_110  110 IF C<2 THEN 160  --  Si no es un punto, ha acabado la línea
+D 0xBE9C 0xBEAE basic_120  120 LINE (A,B)-(C,D)  --  Une los dos
+D 0xBEAE 0xBEB6 basic_130  130 A=C  --  El segundo pasa a ser el primero
+D 0xBEB6 0xBEBE basic_140  140 B=D  --  y también su altura
+D 0xBEBE 0xBEC8 basic_150  150 GOTO 100  --  A por otro
+D 0xBEC8 0xBED9 basic_160  160 IF C<>1 THEN 90  --  Con un 0 empieza otra línea; con un 1 está el mapa entero
+D 0xBED9 0xBEEB basic_170  170 CALL IDLE (;A,B)  --  El juego. Vuelve con un punto dentro de la provincia que se acaba de visitar, o con un 0 o un 1 en A
+D 0xBEEB 0xBEFB basic_180  180 IF A=1 THEN 20  --  1: se acabó la partida, o la demostración. A la portada
+D 0xBEFB 0xBF0B basic_190  190 IF A=0 THEN 80  --  0: visitadas las 47. Un mapa en blanco y otra vuelta
+D 0xBF0B 0xBF17 basic_200  200 PAINT (A,B)  --  Colorea la provincia visitada, hasta donde llegan las líneas
+D 0xBF17 0xBF21 basic_210  210 GOTO 170  --  Y sigue el juego donde estaba
+D 0xBF21 0xBF30 basic_220  220 REM "BOTTOM"  --  El final del programa. Detrás, tres ceros
+D 0xBF30 0xBF32 fin_del_basic  Donde tendria que empezar la linea siguiente, un cero: no hay mas
+F 0xBF30 w
+D 0xBF32 0xBFFF relleno_2  Unos ceros, y sin usar: FD
+F 0xBF32 32
+D 0xBFFF 0xC000 suma  C3: el byte que hace que toda la ROM sume 0
+C 0x8019 la del BASIC
+C 0x8022 la siguiente
+C 0x8033 para restar sin acarreo
+C 0x8042 debajo de la rutina
+C 0x8047 las interrupciones, abiertas
+C 0x8063 el byte alto
+C 0x807D el byte alto
+C 0x80B4 la suma, a cero
+C 0x80B7 guarda la suma mientras mira
+C 0x80BE el anterior
+C 0x80D0 FF
+C 0x80DD copiadas
+C 0x80E7 la direccion del jp
+C 0x8117 la deja en la variable
+C 0x8120 las variables enteras son de dos bytes
+C 0x812E sin musica
+C 0x8166 se guarda para luego
+C 0x816A a la RAM
+C 0x8173 las casillas del titulo
+C 0x818F 59 casillas de colores
+C 0x81EA han pulsado: a jugar
+C 0x81FE a cero si no
+C 0x82AE los pone
+C 0x82E7 la direccion, para despues
+C 0x82FE donde empieza esta postura
+C 0x8303 el segundo dibujo
+C 0x8309 y el primero
+C 0x8310 el de arriba a la izquierda...
+C 0x8318 el de la izquierda...
+C 0x831F y el que queda
+C 0x8328 los descomprime detras
+C 0x8332 32 bytes por dibujo
+C 0x8339 hacia abajo
+C 0x8341 hacia la derecha
+C 0x834A los descomprime detras
+C 0x8383 las rellena
+C 0x838C los cuatro bytes del punto
+C 0x83B5 la A
+C 0x83BB la B
+C 0x83C1 lo que mide
+C 0x83DE la cuenta atras
+C 0x83E1 otra vez a contar
+C 0x83EB la direccion
+C 0x83F2 dos bytes por direccion
+C 0x83FA la Y nueva, a prueba
+C 0x8407 la X nueva, a prueba
+C 0x8447 jugando
+C 0x8457 a la RAM
+C 0x8473 a la RAM
+C 0x84A8 dos bytes mas atras esta el centro
+C 0x84AF la misma Y?
+C 0x84B5 y la misma X?
+C 0x84CE de 1 a 8
+C 0x84D5 el nivel siguiente
+C 0x84DC copiados
+C 0x84DE cada tres cuadros
+C 0x8502 los pone en la lista
+C 0x8538 las 47?
+C 0x8540 A
+C 0x8547 0, en dos bytes
+C 0x8558 esta
+C 0x8572 a la pantalla
+C 0x8589 si: espera
+C 0x859B donde se pide el sonido
+C 0x85A0 en el centro
+C 0x85AC cada tres cuadros
+C 0x85BB que siga pasando
+C 0x85D2 sube
+C 0x85E3 todas las letras
+C 0x85F1 la diferencia
+C 0x85F6 siempre positiva
+C 0x85FF la diferencia
+C 0x8604 siempre positiva
+C 0x8610 los que salen
+C 0x8618 jugando: los calculados
+C 0x8621 a cero
+C 0x8626 los segundos
+C 0x8631 tantas como segundos
+C 0x864E el cielo, en su sitio
+C 0x8678 en el cuadro que viene
+C 0x8684 escondidos
+C 0x86BD la altura que toca
+C 0x86C5 el sprite que sigue
+C 0x86CA los doce
+C 0x86D5 a la pantalla
+C 0x86F7 a cero
+C 0x8727 las que quedan
+C 0x873C el bit de esta letra
+C 0x8744 donde va
+C 0x8745 encima de la letra
+C 0x874F las tres
+C 0x8759 al resto
+C 0x8761 este toca nubes
+C 0x8775 cuando toca
+C 0x877A guarda lo que pide
+C 0x877E el boton
+C 0x878E va muy frenado?
+C 0x8795 uno mas o uno menos
+C 0x8798 la direccion
+C 0x8799 sin el boton
+C 0x879F la que lleva
+C 0x87A8 dos bytes por direccion
+C 0x87AF siempre se suma al byte bajo
+C 0x87C0 la Y nueva, a prueba
+C 0x87D0 la X nueva, a prueba
+C 0x87DF las diez
+C 0x87E7 la Y
+C 0x87EC la X
+C 0x87FB de 0 a 15
+C 0x8806 aun no
+C 0x8812 al color
+C 0x8823 uno mas
+C 0x882B quieta en los dos ejes
+C 0x8837 la mueve
+C 0x883E cambiado
+C 0x8841 las seis
+C 0x884C una menos
+C 0x8850 HL = la primera aguila
+C 0x8857 hasta que no quede
+C 0x8860 jugando, siempre
+C 0x8866 las otras tres veces, nada
+C 0x8867 seis
+C 0x887E el dibujo de su direccion
+C 0x8892 aun no
+C 0x88A3 diez
+C 0x88AD no: no cambia
+C 0x88B2 la otra
+C 0x88B7 las diez
+C 0x88BD diez
+C 0x88DC la mitad son blancas
+C 0x88E7 puesto
+C 0x88F0 normal
+C 0x88F4 con cara
+C 0x8902 X + 16
+C 0x8906 Y - 7
+C 0x8914 parpadea
+C 0x8919 la otra ala
+C 0x891E no
+C 0x8924 las dos: ha llegado
+C 0x8927 a lo alto
+C 0x892B y a lo ancho
+C 0x892C ya esta en su sitio?
+C 0x8930 se queda corto
+C 0x8935 movido
+C 0x893B aun no
+C 0x8965 7
+C 0x896E al paso que viene
+C 0x8984 la deja en la variable
+C 0x898C el byte bajo
+C 0x898E y el alto
+C 0x8990 el paso que viene. Como por aqui pasa dos veces, una por variable, se salta las vueltas
+C 0x8998 aun no
+C 0x89AB al paso que viene
+C 0x89DD diez
+C 0x89E4 la que sigue
+C 0x89EC el numero de la letra
+C 0x89FE la casilla siguiente
+C 0x8A01 las diez
+C 0x8A0B el que toca
+C 0x8A1F puesto
+C 0x8A27 la ultima
+C 0x8A32 en pantalla
+C 0x8A3B las que faltan
+C 0x8A48 47 o 0
+C 0x8A52 las cinco
+C 0x8A57 la ultima
+C 0x8A63 en pantalla
+C 0x8A6F el de la izquierda
+C 0x8A77 el de la derecha
+C 0x8A7F donde esta
+C 0x8A91 las seis ultimas?
+C 0x8A9B en pantalla
+C 0x8AA0 las dieciseis
+C 0x8AB7 copiados
+C 0x8ABC uno mas
+C 0x8AC5 aun no
+C 0x8ACF lo que haga Karamaru
+C 0x8AE0 a la VRAM
+C 0x8B0B par: esta
+C 0x8B11 y lo mueve
+C 0x8B1F bien
+C 0x8B30 los dos sprites
+C 0x8B3A aun no
+C 0x8B47 una pasada menos
+C 0x8B4C solo mueve el rodillo
+C 0x8B57 a la pantalla
+C 0x8B5A lo que viene despues
+C 0x8B69 bajada
+C 0x8B6E los tres
+C 0x8B79 uno mas
+C 0x8B98 la 11
+C 0x8BA9 el tercer sprite
+C 0x8BBE a la pantalla
+C 0x8BC2 suena la del final?
+C 0x8BD3 subido
+C 0x8BD8 los tres
+C 0x8BDD a la pantalla
+C 0x8BE7 en la primera variable
+C 0x8BED el byte bajo
+C 0x8BEF y el alto
+C 0x8BF2 suena la de la llegada?
+C 0x8C07 no: ya esta
+C 0x8C0F ya tiene seis
+C 0x8C1D a la VRAM
+C 0x8C28 cuatro kanji
+C 0x8C36 uno mas
+C 0x8C3B y a la pantalla
+C 0x8C3F uno mas
+C 0x8C41 se pasa de 9?
+C 0x8C47 si la hay
+C 0x8C61 los que sean
+C 0x8C64 en el centro
+C 0x8C6C borradas
+C 0x8C75 donde estaba el primero
+C 0x8C78 mas a la derecha
+C 0x8C7C no
+C 0x8C99 los dos
+C 0x8CA1 aun no toca
+C 0x8CA5 donde cae
+C 0x8CB9 detras del avion
+C 0x8CCD a la pantalla
+C 0x8CD5 no: esta escondido
+C 0x8CDF la X?
+C 0x8CE5 la Y?
+C 0x8CEE su sitio
+C 0x8D0E ha cambiado
+C 0x8D1A la Y del sprite
+C 0x8D24 la X del sprite
+C 0x8D42 le da?
+C 0x8D56 y a la pantalla
+C 0x8D5B las seis
+C 0x8D62 le da?
+C 0x8D70 trae al guia
+C 0x8D8C su Y
+C 0x8D90 y su X
+C 0x8D9D las diez
+C 0x8DAC par o impar?
+C 0x8DBA cuatro bytes
+C 0x8DC6 a la VRAM
+C 0x8DCF la entrada
+C 0x8DDD la cifra
+C 0x8DEA el siguiente
+C 0x8DF9 las que sean
+C 0x8E04 si
+C 0x8E1E desde ella
+C 0x8E31 el siguiente
+C 0x8E38 once casillas
+C 0x8E3B puestas
+C 0x8E57 aun no
+C 0x8E5B el reloj de los fuegos
+C 0x8E66 aun no
+C 0x8E74 lo que espera
+C 0x8E7C los ocho
+C 0x8E90 dos bytes por persona
+C 0x8E97 su cabeza
+C 0x8E9B que brazo?
+C 0x8EA2 arriba o abajo?
+C 0x8EAA de la 4 en adelante?
+C 0x8EB9 detras hay cielo o suelo
+C 0x8EC1 se queda levantado
+C 0x8EE3 escondidas
+C 0x8EF2 la ensena
+C 0x8F00 los pone
+C 0x8F0A los pone
+C 0x8F1E en su sitio
+C 0x8F28 en su sitio
+C 0x8F33 en su sitio
+C 0x8F4A el que toca
+C 0x8F5A a la VRAM
+C 0x8F68 a la VRAM
+C 0x8F78 a la VRAM
+C 0x8F88 a la VRAM
+C 0x8FB7 en su sitio
+C 0x8FBC las que sean
+C 0x8FD0 en su sitio
+C 0x9014 el color entero
+C 0x901C con el del cielo detras
+C 0x9020 tantas veces
+C 0x9028 a la VRAM
+C 0x903E la palabra, en HL
+C 0x904D la que toca
+C 0x9067 a la VRAM
+C 0x9073 a la VRAM
+C 0x9081 a la VRAM
+C 0x90AE a los bajos
+C 0x90C7 las 47
+C 0x90D1 justo el centro?
+C 0x90F9 los dieciseis
+C 0x9104 comparadas
+C 0x9114 los dieciseis
+C 0x9128 la que lleva
+C 0x913F los que sean
+C 0x9148 movido
+C 0x9154 movido
+C 0x9162 no
+C 0x916E los ocho
+C 0x917F tantas veces
+C 0x9184 el siguiente
+C 0x9199 las 16
+C 0x91B3 los ocho
+C 0x91BA las dieciseis
+C 0x91CF la pone
+C 0x91D5 las tres
+C 0x91EA hasta el que toca
+C 0x91F2 descomprimido
+C 0x91F9 a la VRAM
+C 0x9201 las casillas, de su color
+C 0x9215 a la VRAM
+C 0x921E los tres
+C 0x922B a la VRAM
+C 0x9243 a la VRAM
+C 0x9256 ocho bytes por casilla
+C 0x9267 los tres
+C 0x9271 a la VRAM
+C 0x927E los que sean
+C 0x9291 rellena
+C 0x929B las 24
+C 0x92A3 borradas
+C 0x92AE puestos
+C 0x92C8 las que sean
+C 0x92CF el primero
+C 0x92D1 y el resto, copiando el de antes
+C 0x92D4 que no entre otra
+C 0x92E4 un cuadro menos
+C 0x92F3 y si tambien es 0, la otra
+C 0x92FC uno menos
+C 0x9318 decenas y centenas a 0?
+C 0x9348 lo empieza
+C 0x9376 abiertas otra vez
+C 0x937C la cuenta atras
+C 0x93A6 aun suena
+C 0x93B3 el que toca
+C 0x93CA copiada
+C 0x93E1 la B
+C 0x93E8 y la A
+C 0x93F0 iguales?
+C 0x9422 lo que lleva
+C 0x9428 y el boton
+C 0x944B puesta
+C 0x9462 suma impar?
+C 0x9474 puesta
+C 0x9491 parada, a un lado o a otro
+C 0x94AE arriba
+C 0x94B8 leidas
+C 0xBA0D IX = la voz
+C 0xBA4D a la rutina
+C 0xBA6F en HL
+C 0xBABA entre dos
+C 0xBABE tres veces
+C 0xBAE5 puesto
+C 0xBAF4 apuntada
+C 0xBAFC apuntado
+C 0xBB07 apuntados
+C 0xBB0C el byte de detras
+C 0xBB0F apuntada
+C 0xBB2D la mitad mas
+C 0xBB32 donde esta la pareja
+C 0xBB34 par o impar?
+C 0xBB55 el registro que sigue
+C 0xBB6A quince
+C 0xBB97 uno mas
+C 0xBB9C ese
+C 0xBA07 de la 2 a la 0
+L 0xBA09 sonido_voz
+C 0xBA09 IX = la voz
+C 0xBA0F lo que le queda a la nota
+C 0xBA13 ninguna: a leer
+C 0xBA18 aun dura
+C 0xBA1A se ha acabado: calla
+C 0xBA20 una orden
+C 0xBA23 una nota, o el final
+C 0xBA26 otra orden
+L 0xBA28 sonido_corta
+C 0xBA2E lo que le queda sonando
+C 0xBA31 el resto, en silencio
+L 0xBA34 sonido_otra
+C 0xBA35 menos de cero: ya estan las tres
+C 0xBA3A hasta el cuadro que viene
+L 0xBA3E orden  Lee un byte y salta segun los bits 4 a 6
+C 0xBA3F el byte
+C 0xBA42 no hay mas
+C 0xBA45 los bits 4 a 6, por dos
+L 0xBA66 salta_tabla  A la direccion que hay en HL + A
+C 0xBA6A la entrada
+C 0xBA70 a la orden, que vuelve sola
+L 0xBA71 orden_nota  0n: la nota n, de 1 a 12; el 0 es un silencio. Con el bit 7, la duracion va detras
+C 0xBA71 la nota
+C 0xBA74 un silencio
+C 0xBA76 desde cero
+C 0xBA78 la octava
+C 0xBA7B el tono, al PSG
+L 0xBA9A nota_calla
+C 0xBA9A sin volumen
+L 0xBA9B nota_pone
+C 0xBA9D al PSG
+C 0xBAA1 lleva su duracion?
+C 0xBAA3 la de siempre
+C 0xBAA6 la suya
+C 0xBAA9 lo que dura
+C 0xBAB1 los octavos
+C 0xBAB7 cero: apenas suena
+L 0xBAB8 nota_entre_8
+C 0xBAB8 y entre ocho
+L 0xBABA nota_entre_8_bit
+C 0xBAC1 lo que suena
+L 0xBAF1 orden_octava  2n
+C 0xBAF2 de 0 a 7
+L 0xBAF9 orden_volumen  3n
+C 0xBAFA de 0 a 15
+L 0xBB04 orden_octavos  5n
+L 0xBB0C orden_duracion  6n y un byte: la duracion de siempre
+C 0xBB21 18 bytes por octava
+C 0xBB29 las notas van de dos en dos
+C 0xBB2C tres bytes por pareja
+C 0xBB35 la segunda
+C 0xBB37 la primera: ocho bits
+C 0xBB39 y los cuatro altos del byte de en medio
+L 0xBB43 tono_segunda
+C 0xBB45 los cuatro bajos del de en medio
+C 0xBB49 y el tercero
+L 0xBB4A tono_pone
+C 0xBB4C dos registros por voz
+C 0xBB4F el tono, los ocho bajos
+L 0xBB5C pon_volumen_tal_cual
+C 0xBB5E R#8, 9 o 10
+L 0xBB60 al_psg
+C 0xBB63 cero: que siga leyendo
+L 0xBB65 voz_en_hl  HL = 0xE00C + 14 x B
+C 0xBB6B 16 menos 2
+C 0xBB6F la voz 0
+L 0xBB87 lee_byte  El byte que toca de la melodia. Acarreo si no quedan
+C 0xBB8B donde esta
+C 0xBB8F cuanto mide
+C 0xBB91 y por donde va
+C 0xBB93 se ha acabado
+C 0xBB95 por donde va
+C 0xBB98 el siguiente
+C 0xBB9D el byte
+L 0xBB9F lee_byte_fin
+C 0x8044 los parametros del CALL
+C 0x804F los parametros del CALL
+C 0x80F0 desde aqui, la RAM del juego
+C 0x80F8 las vidas
+C 0x8103 si hay una bola (trackball) en el puerto 2
+C 0x8110 por donde va leyendo el contorno
+C 0x8125 por donde va leyendo el contorno
+C 0x812B cuenta atras de la escena
+C 0x8131 aviso: ha pasado un cuadro
+C 0x8143 en que parte va el juego
+C 0x8147 en que parte va el juego
+C 0x8163 el punto del mapa: Y, X, dibujo y color
+C 0x8179 el punto del mapa: Y, X, dibujo y color
+C 0x81DC en que parte va el juego
+C 0x81E1 cuenta atras de la escena
+C 0x81F1 por donde va leyendo el contorno
+C 0x8206 en que parte va el juego
+C 0x8213 en que parte va el juego
+C 0x822C en que parte va el juego
+C 0x8296 cada cuantos cuadros avanza
+C 0x829C el punto del mapa: Y, X, dibujo y color
+C 0x82B2 el punto del mapa: Y, X, dibujo y color
+C 0x82BC el punto del mapa: Y, X, dibujo y color
+C 0x82DB las alas, primera postura
+C 0x82F2 las alas, primera postura
+C 0x837A el punto del mapa: Y, X, dibujo y color
+C 0x83AB las vidas
+C 0x83B2 la voz A: cuanto mide
+C 0x83B8 la voz B: cuanto mide
+C 0x83BE la voz C: cuanto mide
+C 0x83C5 una marca por provincia visitada
+C 0x83DA cuenta para mover las alas
+C 0x83E3 lo que pide el jugador: direccion y boton
+C 0x83F6 el punto del mapa: Y, X, dibujo y color
+C 0x8429 donde esta en el mapa, la Y con decimales
+C 0x842D donde esta en el mapa, la X con decimales
+C 0x8435 que musica toca al salir
+C 0x843D en que parte va el juego
+C 0x844A la vuelta por la que va
+C 0x845F las visitadas, en dos cifras
+C 0x846D lo que cambia con el nivel: cinco bytes
+C 0x8479 cuantas provincias lleva visitadas
+C 0x8481 cuantas veces ha probado a sortear
+C 0x84A5 la ficha de la provincia de destino
+C 0x84AC donde esta en el mapa, la Y
+C 0x84B2 donde esta en el mapa, la X
+C 0x84C3 en que parte va el juego
+C 0x84E0 cuadros hasta el proximo paso
+C 0x84E5 las visitadas, en dos cifras
+C 0x84F9 los sprites del avion
+C 0x852B donde cae el trozo siguiente
+C 0x8531 que trozo es
+C 0x8535 cuantas provincias lleva visitadas
+C 0x8562 KARA posado
+C 0x8575 en que parte va el juego
+C 0x858F el paso dentro de esa parte
+C 0x8594 cuadros hasta el proximo paso
+C 0x8597 que musica toca al salir
+C 0x85A7 cuadros hasta el proximo paso
+C 0x85C1 cuenta para mover las alas
+C 0x861C el tiempo, en tres cifras
+C 0x8635 cuadros que faltan para el segundo siguiente
+C 0x863B sitio para montar los colores
+C 0x8673 cada cuanto se mueven las nubes
+C 0x8679 cuadros hasta el proximo paso
+C 0x8681 las seis aguilas
+C 0x8687 nivel: el color del cielo
+C 0x8696 nivel: el color del cielo
+C 0x86EF en que parte va el juego
+C 0x86FD cada cuantos cuadros avanza
+C 0x8723 las vidas
+C 0x8755 si acaba de cambiar de provincia
+C 0x875B un cuadro las aguilas y otro las nubes
+C 0x8772 cuadros hasta el proximo paso
+C 0x8777 lo que pide el jugador: direccion y boton
+C 0x8785 cada cuantos cuadros avanza
+C 0x87BD donde esta en el mapa, la Y con decimales
+C 0x87CA donde esta en el mapa, la Y con decimales
+C 0x87CD donde esta en el mapa, la X con decimales
+C 0x87DA donde esta en el mapa, la X con decimales
+C 0x87E4 donde esta en el mapa, la Y
+C 0x87E9 donde esta en el mapa, la X
+C 0x87F3 si va el pajaro guia
+C 0x8802 cada cuanto se mueven las aguilas
+C 0x8809 las seis aguilas
+C 0x881D nivel: las aguilas, mas rapidas
+C 0x8845 lo que ha avanzado y falta por descontar
+C 0x8869 las seis aguilas
+C 0x8882 el azar de este cuadro
+C 0x8886 lo que cambia con el nivel: cinco bytes
+C 0x888E cada cuanto se mueven las nubes
+C 0x8893 cada cuantos cuadros avanza
+C 0x8897 lo que ha avanzado y falta por descontar
+C 0x889D las diez nubes
+C 0x88BF las diez nubes
+C 0x88DE si va el pajaro guia
+C 0x88E8 el azar de este cuadro
+C 0x88EC nivel: cuantas nubes salen enfadadas
+C 0x88F7 si va el pajaro guia
+C 0x88FC el centro de la provincia de destino
+C 0x8907 el color del guia
+C 0x890A un cuadro el punto y otro el guia
+C 0x8937 si va el pajaro guia
+C 0x8948 el paso dentro de esa parte
+C 0x895D que musica toca al salir
+C 0x8966 si ha perdido la vida
+C 0x8978 cuenta atras de la escena
+C 0x8994 cuadros hasta el proximo paso
+C 0x899B cuenta atras de la escena
+C 0x89AE cuenta atras de la escena
+C 0x89B9 si ha perdido la vida
+C 0x89C6 nivel: el color del cielo
+C 0x89CE la ficha de la provincia de destino
+C 0x8AA6 los sprites de la pagina de tierra
+C 0x8AB9 el paso dentro de esa parte
+C 0x8AC1 cuadros hasta el proximo paso
+C 0x8AC8 si ha perdido la vida
+C 0x8AD2 el paso dentro de esa parte
+C 0x8ADA los sprites de la pagina de tierra
+C 0x8AE4 si ha perdido la vida
+C 0x8AEB el paso dentro del aterrizaje
+C 0x8AF7 si ha perdido la vida
+C 0x8B05 cuenta para mover las alas
+C 0x8B15 si ha perdido la vida
+C 0x8B26 cuenta atras de la escena
+C 0x8B36 cuenta atras de la escena
+C 0x8B3D si ha perdido la vida
+C 0x8B44 lo que le queda por pintar al rodillo
+C 0x8B4E en que casilla va
+C 0x8B52 que trozo del letrero toca
+C 0x8B61 los sprites del rodillo
+C 0x8B73 cuenta atras de la escena
+C 0x8B76 el paso dentro del aterrizaje
+C 0x8B80 el paso dentro del aterrizaje
+C 0x8B89 si ha perdido la vida
+C 0x8B93 las vidas
+C 0x8BA3 los sprites del avion
+C 0x8BC7 los sprites de la pagina de tierra
+C 0x8BE2 los parametros del CALL
+C 0x8BEA el segundo parametro del CALL
+C 0x8BF6 si ya se ha pedido la musica del aterrizaje
+C 0x8BFD que sonido hay que empezar
+C 0x8C00 cuantas provincias lleva visitadas
+C 0x8C09 las vidas
+C 0x8C2C la vuelta por la que va
+C 0x8C72 la X del avion
+C 0x8CA2 donde cae el trozo siguiente
+C 0x8CB0 donde cae el trozo siguiente
+C 0x8CB3 que trozo es
+C 0x8CBC que trozo es
+C 0x8CC4 donde cae el trozo siguiente
+C 0x8CD0 el dibujo del punto
+C 0x8CDB la X del destino
+C 0x8CEB una marca por provincia visitada
+C 0x8CF0 en que parte va el juego
+C 0x8CF5 cuantas provincias lleva visitadas
+C 0x8CFE si acaba de cambiar de provincia
+C 0x8D02 la provincia que tenia debajo
+C 0x8D08 la provincia que tenia debajo, byte alto
+C 0x8D16 la provincia que tenia debajo
+C 0x8D3F las seis aguilas
+C 0x8D47 en que parte va el juego
+C 0x8D53 cuenta atras de la escena
+C 0x8D5F las diez nubes
+C 0x8D9F el punto del mapa: Y, X, dibujo y color
+C 0x8DA2 si va el pajaro guia
+C 0x8DA8 un cuadro el punto y otro el guia
+C 0x8DBD las seis aguilas
+C 0x8DD5 el tiempo, en tres cifras
+C 0x8DFC el azar de este cuadro
+C 0x8E52 cuantas provincias lleva visitadas
+C 0x8E58 fuegos: cuando parpadean
+C 0x8E82 el azar de este cuadro
+C 0x8EE0 las seis aguilas
+C 0x8EF5 nivel: el color del cielo
+C 0x8F11 sitio para montar los colores
+C 0x8F36 el paisaje de la provincia
+C 0x8F3A si ha perdido la vida
+C 0x8F9E si ha perdido la vida
+C 0x8FD3 nivel: el color del cielo
+C 0x9006 sitio para montar los colores
+C 0x9017 nivel: el color del cielo
+C 0x9040 si juega alguien (cero: demostracion)
+C 0x9050 cuenta para mover las alas
+C 0x9092 los sprites de la pagina de tierra
+C 0x90E3 las seis aguilas
+C 0x90FF las seis aguilas
+C 0x9122 hacia donde va, de 1 a 8
+C 0x91EC donde se montan los dibujos
+C 0x922E sitio para montar los colores
+C 0x92D7 el azar de este cuadro
+C 0x92DA en que parte va el juego
+C 0x92E1 cuadros que faltan para el segundo siguiente
+C 0x92E9 los segundos, la ultima cifra
+C 0x92F7 si ha perdido la vida
+C 0x9308 el tiempo, en tres cifras
+C 0x930C que sonido hay que empezar
+C 0x930F los segundos, la ultima cifra
+C 0x931C la voz C: por donde va
+C 0x932A que sonido hay que empezar
+C 0x932F aviso: han pulsado en la demostracion
+C 0x9335 en que parte va el juego
+C 0x9342 en que parte va el juego
+C 0x934D si hay una bola (trackball) en el puerto 2
+C 0x9354 la bola: lo leido antes
+C 0x936B lo que pide el jugador: direccion y boton
+C 0x9378 cuenta para mover las alas
+C 0x938C si juega alguien (cero: demostracion)
+C 0x938F que sonido hay que empezar
+C 0x93C5 la voz C
+C 0x93D2 la voz A: lo que le queda a la nota
+C 0x93D5 la voz B: lo que le queda a la nota
+C 0x93D8 la voz C: lo que le queda a la nota
+C 0x93DE la voz B
+C 0x93E5 la voz A
+C 0x93EB la voz A: por donde va
+C 0x940B si hay una bola (trackball) en el puerto 2
+C 0x9429 si juega alguien (cero: demostracion)
+C 0xB9FF cada cuantos cuadros toca la musica

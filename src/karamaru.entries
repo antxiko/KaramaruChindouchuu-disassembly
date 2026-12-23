@@ -1,0 +1,28 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0x8010   # STATEMENT de la cabecera: el BASIC la llama con cada CALL. No hay INIT; TEXT = 0xBE00, un programa en BASIC
+
+# la rutina de cada orden CALL: su direccion esta en la tabla 0x80A9 y se llega con el ret de 0x8048 (el ex (sp),hl de 0x803A
+# la deja en la pila)
+0x80B1   # PRGTOP
+0x810D   # JPGET
+0x8129   # TITLE
+0x81F5   # IDLE
+0x8049   # por donde vuelven todas (0x803F lo mete en la pila)
+
+# rst 8 (SYNCHR de la BIOS): el byte de detras es la letra que tiene que venir
+!skip 0x0008 1
+
+0x92D4   # H.TIMI: 0x80D0-0x80E1 escriben jp 92D4 en 0xFD9F
+
+# 0x8DCA salta por numero a una de las direcciones que van detras del propio call: saca la vuelta de la pila, le suma dos veces
+# A y entra. La tabla acaba donde empieza la primera rutina. Son cinco: 0x814D, 0x8219, 0x857D, 0x894E y 0x8AF1
+!skip 0x8DCA j
+
+# el motor de la musica: 0xBA70 (jp (hl)) entra por la tabla 0xBA52 con los tres bits altos de la orden
+0xBA71   # orden 0: una nota
+0xBA84   # orden 1: envolvente
+0xBAF1   # orden 2: octava
+0xBAF9   # orden 3: volumen
+0xBB04   # ordenes 4 y 5: la forma de la envolvente
+0xBB0C   # orden 6: duracion
+0xBB14   # orden 7: volver a empezar
